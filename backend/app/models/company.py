@@ -14,7 +14,6 @@ class Company(Base):
     name: Mapped[str] = mapped_column(unique=True)
     industry: Mapped[str | None]
     description: Mapped[str | None]
-    # REQ 5.4 scores against the labor guidelines of the state the company is based in.
     state: Mapped[str | None] = mapped_column(String(2))
     employee_reviews: Mapped[list] = mapped_column(JSONB, default=list)
 

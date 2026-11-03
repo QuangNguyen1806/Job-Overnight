@@ -12,7 +12,6 @@ class JobListing(Base):
     __tablename__ = "job_listings"
 
     listing_id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
-    # Null when a posting has no identifiable company, so it can still be stored and flagged.
     company_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("companies.company_id", ondelete="SET NULL"), index=True
     )

@@ -1,7 +1,5 @@
-# Local development database only. Published on localhost, so the password is not a secret.
 services:
   db:
-    # Plain Postgres plus the pgvector extension from our project information sheet.
     image: pgvector/pgvector:pg17
     environment:
       POSTGRES_USER: jobovernight
@@ -12,7 +10,6 @@ services:
     volumes:
       - db_data:/var/lib/postgresql/data
     healthcheck:
-      # -h forces TCP so this stays false during the image's first-run init restart.
       test: ["CMD", "pg_isready", "-h", "localhost", "-U", "jobovernight"]
       interval: 2s
       timeout: 3s

@@ -10,7 +10,6 @@ from app.database import Base
 
 class MatchCriteria(Base):
     __tablename__ = "match_criteria"
-    # REQ 5.6: anything below 75 fails the MMT, so a user can only raise the bar.
     __table_args__ = (CheckConstraint("minimum_match_score BETWEEN 75 AND 100", name="minimum_match_score_range"),)
 
     criteria_id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)

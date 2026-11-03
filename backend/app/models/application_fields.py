@@ -13,7 +13,6 @@ class ApplicationField(Base):
     field_id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     application_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("job_applications.application_id", ondelete="CASCADE"))
     field_name: Mapped[str]
-    # Null plus manual_entry_required is how a field gets highlighted for the user (REQ 4.8).
     value: Mapped[str | None]
     required_field: Mapped[bool] = mapped_column(default=False)
     validation_status: Mapped[str] = mapped_column(

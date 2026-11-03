@@ -19,7 +19,6 @@ from app.models import (
 
 @pytest.fixture
 def db():
-    # Everything runs in one outer transaction that is rolled back, so tests leave no data behind.
     with engine.connect() as connection, connection.begin() as transaction:
         with Session(connection, join_transaction_mode="create_savepoint") as session:
             yield session

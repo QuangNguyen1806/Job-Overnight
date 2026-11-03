@@ -1,6 +1,6 @@
 from alembic import context
 
-import app.models  # noqa: F401  registers every table on Base.metadata
+import app.models
 from app.database import Base, engine
 
 with engine.connect() as connection:

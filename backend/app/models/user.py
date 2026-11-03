@@ -13,7 +13,6 @@ class User(Base):
     user_id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     name: Mapped[str]
     email: Mapped[str]
-    # bcrypt hash, never the plain password. Null if the Authentication API ends up holding credentials.
     password_hash: Mapped[str | None]
 
     profile = relationship(
