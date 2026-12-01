@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 
 import pytest
 from sqlalchemy import select
@@ -5,6 +6,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app.models import (
     ApplicationField,
+    CheckIn,
     EvaluationResult,
     JobApplication,
     JobListing,
@@ -98,6 +100,7 @@ def test_deleting_a_user_deletes_their_personal_data(db, user, listing):
             UserProfile(user=user, skills=["python"]),
             evaluation(user, listing, match_score=80),
             JobApplication(user=user, listing=listing, fields=[ApplicationField(field_name="email")]),
+            CheckIn(user_id=user.user_id, due_date=datetime.now(timezone.utc), user_feedback="One interview."),
         ]
     )
     db.flush()
@@ -106,6 +109,6 @@ def test_deleting_a_user_deletes_their_personal_data(db, user, listing):
     db.flush()
     db.expire_all()
 
-    for model in (UserProfile, EvaluationResult, JobApplication, ApplicationField):
+    for model in (UserProfile, EvaluationResult, JobApplication, ApplicationField, CheckIn):
         assert db.scalar(select(model)) is None
     assert db.get(JobListing, listing.listing_id) is not None
