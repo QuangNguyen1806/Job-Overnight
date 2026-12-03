@@ -20,6 +20,14 @@ To run the API, then open http://localhost:8000/docs to try the routes:
 uvicorn app.main:app --reload
 ```
 
+To send due check-ins every 30 minutes, put `RESEND_API_KEY` and `NOTIFICATION_EMAIL` (the sender) in `backend/.env`, then keep this running next to the API:
+
+```bash
+python -m app.services.checkin_worker
+```
+
+`FRONTEND_URL` sets the site that the link in the email opens.
+
 After changing a model, create a migration, check the generated file, then apply it:
 
 ```bash

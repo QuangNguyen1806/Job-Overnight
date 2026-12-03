@@ -17,7 +17,7 @@ def client(db):
 
 
 def sent_checkin(db, user):
-    service = NotificationService(db, lambda to, subject, body: None)
+    service = NotificationService(db, lambda to, subject, body, key: None)
     checkin = service.scheduleCheckin(user.user_id)
     checkin.due_date = datetime.now(timezone.utc) - timedelta(minutes=1)
     return service.sendCheckinEmail(user.user_id)
@@ -37,8 +37,8 @@ def test_user_changes_frequency_without_duplicate_checkin(client, user):
     assert second["frequency_in_days"] == 3
 
 
-@pytest.mark.parametrize("frequency", [0, -2])
-def test_frequency_must_be_positive(client, user, frequency):
+@pytest.mark.parametrize("frequency", [0, -2, 366, 10**9])
+def test_frequency_must_be_1_to_365(client, user, frequency):
     response = client.put(f"/users/{user.user_id}/checkins/frequency", json={"frequency_in_days": frequency})
     assert response.status_code == 400
 
@@ -72,3 +72,13 @@ def test_empty_feedback_is_rejected(client, db, user):
     checkin = sent_checkin(db, user)
     response = client.post(f"/checkins/{checkin.check_in_id}/feedback", json={"feedback": ""})
     assert response.status_code == 422
+
+
+def test_first_checkin_uses_the_default_frequency(client, user):
+    response = client.post(f"/users/{user.user_id}/checkins")
+    assert response.status_code == 200
+    assert response.json()["frequency_in_days"] == 7
+
+
+def test_first_checkin_for_unknown_user(client):
+    assert client.post(f"/users/{uuid.uuid4()}/checkins").status_code == 404
