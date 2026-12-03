@@ -276,10 +276,10 @@ class AutoFillService:
 
         return mapped_fields
 
-    def mapFieldsByRules(self, user_profile, application_fields, mapped_fields):
-        """Rule / saved-answer matching on labels, ids and autocomplete."""
+    def mapFieldsByRules(self, user_profile, application_fields, mapped_fields, saved_answers=None):
 
-        saved_answers = self.loadSavedAnswers()
+        if saved_answers is None:
+            saved_answers = self.loadSavedAnswers()
 
         rule_mapped, report, unresolved = resolve_fields(
             user_profile,
@@ -287,11 +287,6 @@ class AutoFillService:
             mapped_fields,
             saved_answers
         )
-
-        print("\nRule-based matches:")
-
-        for field_id, label, key, score in report:
-            print(f"  [{key} {score:.2f}] {field_id}: {label}")
 
         return rule_mapped, unresolved
 
@@ -835,13 +830,18 @@ class AutoFillService:
     # Orchestration
     # ------------------------------------------------------------------
 
-    def run(self, application_url, resume_path, user_id=None):
+    def run(self, application_url, resume_path, user_id=None, user_profile=None, interactive=True):
 
-        user_profile = self.retrieveProfileData(user_id)
+        if user_profile is None:
+
+            if not interactive:
+                raise ValueError("A user profile is required.")
+
+            user_profile = self.retrieveProfileData(user_id)
 
         with sync_playwright() as p:
 
-            browser = p.chromium.launch(headless=False)
+            browser = p.chromium.launch(headless=not interactive)
 
             page = browser.new_page()
 
@@ -904,7 +904,8 @@ class AutoFillService:
                 rule_mapped, unresolved = self.mapFieldsByRules(
                     user_profile,
                     application_fields,
-                    mapped_fields
+                    mapped_fields,
+                    saved_answers=None if interactive else []
                 )
 
                 mapped_fields.update(rule_mapped)
@@ -916,7 +917,13 @@ class AutoFillService:
                 )
 
                 print("\nAI mapping results:")
-                print(ai_response.model_dump_json(indent=2))
+                if interactive:
+                    self.logOutcomes(
+                        application_url,
+                        application_fields,
+                        populated_fields,
+                        validation_results
+                    )
 
                 # STEP 5: Merge validated AI answers
                 mapped_fields = self.mergeMappedFields(
@@ -937,11 +944,16 @@ class AutoFillService:
                 )
 
                 # STEP 7: Upload resume
+                resume_uploaded = False
                 try:
+
                     self.uploadResume(page, resume_path)
 
-                except Exception as error:
-                    print(f"Resume upload failed: {error}")
+                    resume_uploaded = True
+
+                except Exception:
+
+                    print("Resume upload failed.")
 
                 # STEP 8: Validate populated fields
                 validation_results = self.validateFields(
@@ -989,14 +1001,110 @@ class AutoFillService:
                     validation_results
                 )
 
-                # STEP 10: Notify completion
-                self.notifyCompletion()
+                
+                # STEP 10: Prepare structured results
 
-                # User intervention begins here
-                input(
-                    "\nReview and complete the application "
-                    "in the browser. Press Enter to close..."
-                )
+                fields = []
+
+                manual_review_lookup = {
+                    field["id"]: reason
+                    for field, reason in manual_review_fields
+                }
+
+                for field in application_fields:
+
+                    field_id = field["id"]
+
+                    if field_id in manual_review_lookup:
+
+                        validation_status = "manual_entry_required"
+
+                    elif validation_results.get(field_id) is True:
+
+                        validation_status = "valid"
+
+                    elif field_id in populated_fields:
+
+                        validation_status = "invalid"
+
+                    else:
+
+                        validation_status = "pending"
+
+                    fields.append({
+                        "field_id": field_id,
+
+                        "field_name": (
+                            field.get("label") or field_id
+                        ),
+
+                        "type": field.get("type"),
+
+                        "role": field.get("role"),
+
+                        "required_field": field.get("required", False),
+
+                        "options": field.get("options", []),
+
+                        "typeahead": field.get("typeahead", False),
+
+                        "value": populated_fields.get(field_id),
+
+                        "validation_status": validation_status,
+
+                        "review_reason": manual_review_lookup.get(
+                            field_id
+                        )
+                    })
+
+
+                result = {
+                    "application_url": application_url,
+
+                    "autofill_status": (
+                        "review_required"
+                        if manual_review_fields or not resume_uploaded
+                        else "ready_for_review"
+                    ),
+
+                    "submission_status": "not_submitted",
+
+                    "resume_uploaded": resume_uploaded,
+
+                    "total_fields": len(application_fields),
+
+                    "populated_fields": len(populated_fields),
+
+                    "verified_fields": sum(
+                        value is True
+                        for value in validation_results.values()
+                    ),
+
+                    "manual_review_count": len(manual_review_fields),
+
+                    "fields": fields,
+
+                    "browser_session_active": False,
+
+                    "message": (
+                        "Autofill preview completed. "
+                        "Application has not been submitted."
+                    )
+                }
+
+
+                if interactive:
+
+                    self.notifyCompletion()
+
+                    input(
+                        "\nReview and complete the application "
+                        "in the browser. Press Enter to close..."
+                    )
+
+
+                return result
+
 
             finally:
 

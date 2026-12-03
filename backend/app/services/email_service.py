@@ -1,7 +1,8 @@
 
 import os
-import resend
+from html import escape
 
+import resend
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -25,7 +26,6 @@ class EmailService:
             if not resend.api_key:
                 raise ValueError("RESEND_API_KEY is missing.")
 
-
     def sendEmail(self, recipient, subject, html):
 
         if self.dry_run:
@@ -37,9 +37,7 @@ class EmailService:
             print(f"Body:\n{html}")
             print("======================================\n")
 
-            return {
-                "status": "simulated"
-            }
+            return {"status": "simulated"}
 
         response = resend.Emails.send({
             "from": self.sender,
@@ -51,3 +49,13 @@ class EmailService:
         print(f"Email accepted by provider: {recipient}")
 
         return response
+
+    def sendPlainTextEmail(self, to, subject, body):
+
+        html = escape(body).replace("\n", "<br>")
+
+        return self.sendEmail(
+            recipient=to,
+            subject=subject,
+            html=html
+        )

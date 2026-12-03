@@ -1,35 +1,45 @@
 
 import os
+import logging
 
-from uuid import uuid4
+from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
-from html import escape
 
-from .email_service import EmailService
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.models import CheckIn, User, JobApplication
+
+
+logger = logging.getLogger(__name__)
+
+
+CHECKIN_SUBJECT = "Job Overnight check-in"
+
+CHECKIN_BODY = (
+    "Hi {name},\n\n"
+    "How is your job search going?\n\n"
+    "Let us know about any interviews or job offers "
+    "since your last check-in, and how useful "
+    "Job Overnight has been for you.\n\n"
+    "Provide your feedback here:\n"
+    "{feedback_url}\n\n"
+    "Job Overnight Team"
+)
 
 
 class NotificationService:
 
     DEFAULT_FREQUENCY = 7
 
-    TERMINAL_STATUSES = {
-        "rejected",
-        "accepted",
-        "withdrawn"
-    }
-
-
     def __init__(
         self,
-        repository,
-        email_service=None
+        db: Session,
+        send_email: Callable[[str, str, str], object]
     ):
 
-        self.repository = repository
-
-        self.email_service = (
-            email_service or EmailService(dry_run=True)
-        )
+        self.db = db
+        self.send_email = send_email
 
         self.frontend_url = os.getenv(
             "FRONTEND_URL",
@@ -37,41 +47,78 @@ class NotificationService:
         ).rstrip("/")
 
 
+    # ==========================================
+    # GET USER
+    # ==========================================
+
     def getUser(self, user_id):
 
-        user = self.repository.getUser(user_id)
+        user = self.db.get(User, user_id)
 
         if user is None:
-            raise ValueError("User not found.")
+            raise LookupError("User not found.")
 
         return user
 
 
+    # ==========================================
+    # GET APPLICATION
+    # ==========================================
+
     def getApplication(self, user_id, application_id):
 
-        application = self.repository.getApplication(
+        application = self.db.get(
+            JobApplication,
             application_id
         )
 
         if (
             application is None
-            or application["user_id"] != user_id
+            or application.user_id != user_id
         ):
-            raise ValueError("Application not found.")
+            raise LookupError("Application not found.")
 
         return application
 
 
-    def validateFrequency(self, frequency):
+    # ==========================================
+    # VALIDATE FREQUENCY
+    # ==========================================
+
+    def _validate_frequency(self, frequency):
 
         if (
             not isinstance(frequency, int)
             or isinstance(frequency, bool)
-            or frequency <= 0
+            or not 1 <= frequency <= 365
         ):
             raise ValueError(
-                "Frequency must be a positive integer."
+                "Frequency must be between 1 and 365 days."
             )
+
+
+    # ==========================================
+    # FIND OPEN CHECK-IN
+    # ==========================================
+
+    def _open_checkin(self, user_id, statuses=None):
+
+        if statuses is None:
+
+            statuses = [
+                "pending",
+                "failed",
+                "sent"
+            ]
+
+        return self.db.scalars(
+            select(CheckIn)
+            .where(
+                CheckIn.user_id == user_id,
+                CheckIn.completion_status.in_(statuses)
+            )
+            .order_by(CheckIn.due_date)
+        ).first()
 
 
     # ==========================================
@@ -81,71 +128,61 @@ class NotificationService:
     def scheduleCheckin(
         self,
         user_id,
-        application_id=None,
-        frequency=None
+        frequency_in_days=None
     ):
 
-        user = self.getUser(user_id)
+        self.getUser(user_id)
 
-        if application_id is not None:
+        if frequency_in_days is not None:
 
-            application = self.getApplication(
-                user_id,
-                application_id
+            self._validate_frequency(
+                frequency_in_days
             )
 
-            if application["status"].lower() in (
-                self.TERMINAL_STATUSES
-            ):
-                return None
+        # Prevent duplicate active check-ins.
+        if open_checkin := self._open_checkin(user_id):
 
-        if frequency is None:
+            return open_checkin
 
-            frequency = user.get(
-                "checkin_frequency_in_days",
-                self.DEFAULT_FREQUENCY
+        # Retrieve the user's previous frequency.
+        if frequency_in_days is None:
+
+            last = self.db.scalars(
+                select(CheckIn)
+                .where(CheckIn.user_id == user_id)
+                .order_by(CheckIn.due_date.desc())
+            ).first()
+
+            frequency_in_days = (
+                last.frequency_in_days
+                if last
+                else self.DEFAULT_FREQUENCY
             )
 
-        self.validateFrequency(frequency)
+        self._validate_frequency(
+            frequency_in_days
+        )
 
-        # Prevent duplicate active check-ins
-        for existing in self.repository.getUserCheckins(
-            user_id
-        ):
+        checkin = CheckIn(
+            user_id=user_id,
 
-            if (
-                existing["application_id"] == application_id
+            frequency_in_days=frequency_in_days,
 
-                and existing["completion_status"]
-                in ("pending", "sent")
-            ):
+            completion_status="pending",
 
-                return existing
-
-        checkin = {
-            "check_in_id": uuid4(),
-
-            "user_id": user_id,
-
-            "application_id": application_id,
-
-            "due_date": (
+            due_date=(
                 datetime.now(timezone.utc)
-                + timedelta(days=frequency)
-            ),
+                + timedelta(days=frequency_in_days)
+            )
+        )
 
-            "completion_status": "pending",
+        self.db.add(checkin)
+        self.db.flush()
 
-            "user_feedback": None,
-
-            "frequency_in_days": frequency
-        }
-
-        self.repository.saveCheckin(checkin)
-
-        print(
-            f"Check-in scheduled for "
-            f"{checkin['due_date']}"
+        logger.info(
+            "Check-in scheduled for user %s on %s",
+            user_id,
+            checkin.due_date
         )
 
         return checkin
@@ -155,150 +192,157 @@ class NotificationService:
     # SEND CHECK-IN EMAIL
     # ==========================================
 
-    def sendCheckinEmail(
-        self,
-        user_id,
-        checkin_id
-    ):
+    def sendCheckinEmail(self, user_id):
+
+        checkin = self._open_checkin(
+            user_id,
+            statuses=["pending", "failed"]
+        )
+
+        if checkin is None:
+            return None
+
+        # Some database engines return naive datetimes.
+        due_date = checkin.due_date
+
+        if due_date.tzinfo is None:
+            due_date = due_date.replace(
+                tzinfo=timezone.utc
+            )
+
+        # Do not send emails before their due date.
+        if due_date > datetime.now(timezone.utc):
+            return None
 
         user = self.getUser(user_id)
 
-        checkin = self.repository.getCheckin(
-            checkin_id
-        )
-
-        if (
-            checkin is None
-            or checkin["user_id"] != user_id
-        ):
-            raise ValueError("Check-in not found.")
-
-        if checkin["completion_status"] != "pending":
-            return False
-
-        if checkin["due_date"] > datetime.now(timezone.utc):
-            return False
-
-        application_name = "your job search"
-
-        if checkin["application_id"] is not None:
-
-            application = self.getApplication(
-                user_id,
-                checkin["application_id"]
-            )
-
-            if application["status"].lower() in (
-                self.TERMINAL_STATUSES
-            ):
-                return False
-
-            application_name = (
-                f"{application['job_title']} at "
-                f"{application['company']}"
-            )
-
         feedback_url = (
             f"{self.frontend_url}/check-ins/"
-            f"{checkin_id}"
+            f"{checkin.check_in_id}"
         )
 
-        html = f"""
-        <h2>Job-Overnight Check-In</h2>
-
-        <p>Hello {escape(user['name'])},</p>
-
-        <p>Have you received any updates regarding
-        {escape(application_name)}?</p>
-
-        <p>Please update your application progress.</p>
-
-        <p>
-            <a href="{escape(feedback_url, quote=True)}">
-                Provide an update
-            </a>
-        </p>
-
-        <p>Job-Overnight Team</p>
-        """
+        body = CHECKIN_BODY.format(
+            name=user.name,
+            feedback_url=feedback_url
+        )
 
         try:
 
-            self.email_service.sendEmail(
-                recipient=user["email"],
-                subject="Job-Overnight: Application Check-In",
-                html=html
+            self.send_email(
+                user.email,
+                CHECKIN_SUBJECT,
+                body
             )
 
-        except Exception:
+            checkin.completion_status = "sent"
 
-            checkin["completion_status"] = "failed"
+            logger.info(
+                "Check-in email accepted for user %s",
+                user_id
+            )
 
-            self.repository.saveCheckin(checkin)
+        except Exception as error:
 
-            raise
+            # Failed emails remain eligible for retry.
+            checkin.completion_status = "failed"
 
-        checkin["completion_status"] = "sent"
+            logger.error(
+                "Check-in email failed for user %s: %s",
+                user_id,
+                type(error).__name__
+            )
 
-        self.repository.saveCheckin(checkin)
+        self.db.flush()
 
-        return True
+        return checkin
+
+
+    # ==========================================
+    # PROCESS DUE CHECK-INS
+    # ==========================================
+
+    def sendDueCheckins(self):
+
+        due_users = self.db.scalars(
+            select(CheckIn.user_id)
+            .where(
+                CheckIn.completion_status.in_(
+                    ["pending", "failed"]
+                ),
+
+                CheckIn.due_date
+                <= datetime.now(timezone.utc)
+            )
+            .distinct()
+        ).all()
+
+        return [
+            self.sendCheckinEmail(user_id)
+            for user_id in due_users
+        ]
 
 
     # ==========================================
     # RECORD FEEDBACK
     # ==========================================
 
-    def recordFeedback(
-        self,
-        user_id,
-        checkin_id,
-        feedback
-    ):
+    def recordFeedback(self, checkin_id, feedback):
 
-        checkin = self.repository.getCheckin(
+        checkin = self.db.get(
+            CheckIn,
             checkin_id
         )
 
-        if (
-            checkin is None
-            or checkin["user_id"] != user_id
-        ):
-            raise ValueError("Check-in not found.")
+        if checkin is None:
 
-        if checkin["completion_status"] != "sent":
-            raise ValueError(
-                "Check-in is not awaiting feedback."
+            raise LookupError(
+                "Check-in not found."
             )
 
-        if not isinstance(feedback, str) or not feedback.strip():
-            raise ValueError("Feedback cannot be empty.")
+        if checkin.completion_status != "sent":
 
-        checkin["user_feedback"] = feedback.strip()
+            raise ValueError(
+                "Feedback can only be recorded for "
+                "a check-in that was sent."
+            )
 
-        checkin["completion_status"] = "completed"
+        if (
+            not isinstance(feedback, str)
+            or not feedback.strip()
+        ):
 
-        self.repository.saveCheckin(checkin)
+            raise ValueError(
+                "Feedback cannot be empty."
+            )
 
-        print("Feedback successfully recorded.")
+        if len(feedback.strip()) > 5000:
 
-        # Schedule the next check-in
-        next_checkin = self.scheduleCheckin(
-            user_id=user_id,
+            raise ValueError(
+                "Feedback cannot exceed 5000 characters."
+            )
 
-            application_id=checkin["application_id"],
+        checkin.user_feedback = feedback.strip()
 
-            frequency=checkin["frequency_in_days"]
+        checkin.completion_status = "completed"
+
+        self.db.flush()
+
+        logger.info(
+            "Feedback recorded for check-in %s",
+            checkin_id
         )
 
-        return {
-            "completed_checkin": checkin,
-            "next_checkin": next_checkin
-        }
+        # Schedule the next check-in.
+        # Return the next check-in to preserve
+        # the existing frontend API contract.
+        return self.scheduleCheckin(
+            checkin.user_id,
+            checkin.frequency_in_days
+        )
 
 
     # ==========================================
-    # UPDATE FREQUENCY
+    # UPDATE CHECK-IN FREQUENCY
     # ==========================================
 
     def updateCheckinFrequency(
@@ -307,46 +351,65 @@ class NotificationService:
         frequency
     ):
 
-        self.validateFrequency(frequency)
+        self._validate_frequency(frequency)
 
-        user = self.getUser(user_id)
+        checkin = self.scheduleCheckin(
+            user_id,
+            frequency
+        )
 
-        user["checkin_frequency_in_days"] = frequency
-
-        self.repository.addUser(user)
-
-        updated = 0
-
-        for checkin in self.repository.getUserCheckins(
-            user_id
+        # Only adjust the due date for emails
+        # that have not been successfully sent.
+        if checkin.completion_status in (
+            "pending",
+            "failed"
         ):
 
-            if checkin["completion_status"] in (
-                "pending",
-                "sent"
-            ):
+            checkin.due_date += timedelta(
+                days=(
+                    frequency
+                    - checkin.frequency_in_days
+                )
+            )
 
-                checkin["frequency_in_days"] = frequency
+        checkin.frequency_in_days = frequency
 
-                if checkin["completion_status"] == "pending":
+        self.db.flush()
 
-                    checkin["due_date"] = (
-                        datetime.now(timezone.utc)
-                        + timedelta(days=frequency)
-                    )
+        logger.info(
+            "Check-in frequency updated to %s days "
+            "for user %s",
+            frequency,
+            user_id
+        )
 
-                self.repository.saveCheckin(checkin)
-
-                updated += 1
-
-        return {
-            "frequency_in_days": frequency,
-            "updated_checkins": updated
-        }
+        return checkin
 
 
     # ==========================================
-    # SEND STATUS UPDATE
+    # SEND AUTOFILL NOTIFICATION
+    # ==========================================
+
+    def sendAutoFillNotification(
+        self,
+        user_id,
+        application_id
+    ):
+        """
+        Autofill completion is communicated through
+        the frontend using application status updates.
+
+        No email is sent.
+
+        Retained for compatibility with the original
+        NotificationService interface.
+        """
+
+        return None
+
+
+    # ==========================================
+    # SEND APPLICATION STATUS UPDATE
     # ==========================================
 
     def sendStatusUpdate(
@@ -362,71 +425,61 @@ class NotificationService:
             application_id
         )
 
-        html = f"""
-        <h2>Application Status Update</h2>
+        status = application.status
 
-        <p>Hello {escape(user['name'])},</p>
+        # Support SQLAlchemy enums and strings.
+        if hasattr(status, "value"):
 
-        <p>Your application for
-        {escape(application['job_title'])}
-        at {escape(application['company'])}
-        has been updated.</p>
+            status = status.value
 
-        <p>
-            Current status:
-            <strong>
-                {escape(application['status'])}
-            </strong>
-        </p>
-
-        <p>Log in to Job-Overnight for more details.</p>
-        """
-
-        return self.email_service.sendEmail(
-            recipient=user["email"],
-            subject="Job Application Status Update",
-            html=html
+        formatted_status = (
+            str(status)
+            .replace("_", " ")
+            .title()
         )
 
-
-    # ==========================================
-    # PROCESS DUE CHECK-INS
-    # ==========================================
-
-    def processDueCheckins(self):
-
-        due_checkins = self.repository.getDueCheckins(
-            datetime.now(timezone.utc)
+        subject = (
+            "Job-Overnight: Application Status Update"
         )
 
-        results = {
-            "processed": 0,
-            "sent": 0,
-            "failed": 0,
-            "skipped": 0
-        }
+        body = (
+            f"Hi {user.name},\n\n"
 
-        for checkin in due_checkins:
+            f"Your application for "
+            f"{application.job_title} at "
+            f"{application.company} has been updated.\n\n"
 
-            results["processed"] += 1
+            f"Current status: {formatted_status}\n\n"
 
-            try:
+            f"Log in to Job-Overnight for more details:\n"
+            f"{self.frontend_url}\n\n"
 
-                sent = self.sendCheckinEmail(
-                    user_id=checkin["user_id"],
-                    checkin_id=checkin["check_in_id"]
-                )
+            "Job Overnight Team"
+        )
 
-                if sent:
-                    results["sent"] += 1
+        try:
 
-                else:
-                    results["skipped"] += 1
+            response = self.send_email(
+                user.email,
+                subject,
+                body
+            )
 
-            except Exception as error:
+            logger.info(
+                "Status update email accepted "
+                "for application %s",
+                application_id
+            )
 
-                results["failed"] += 1
+            return response
 
-                print(f"Email failed: {type(error).__name__}")
+        except Exception as error:
 
-        return results
+            logger.error(
+                "Status update email failed "
+                "for application %s: %s",
+                application_id,
+                type(error).__name__
+            )
+
+            raise
