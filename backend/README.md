@@ -14,6 +14,12 @@ python -m pytest
 
 Set `DATABASE_URL` to use a database other than the local Docker one.
 
+To run the API, then open http://localhost:8000/docs to try the routes:
+
+```bash
+uvicorn app.main:app --reload
+```
+
 After changing a model, create a migration, check the generated file, then apply it:
 
 ```bash
