@@ -22,3 +22,9 @@ class Base(DeclarativeBase):
             "pk": "pk_%(table_name)s",
         }
     )
+
+
+def get_db():
+    # Commits when the request succeeds and rolls back if it raises.
+    with SessionLocal.begin() as db:
+        yield db

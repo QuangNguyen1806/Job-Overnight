@@ -26,7 +26,10 @@ class EmailService:
             if not resend.api_key:
                 raise ValueError("RESEND_API_KEY is missing.")
 
-    def sendEmail(self, recipient, subject, html):
+            # 3 seconds to connect plus 7 to answer, so a send stops after about 10 (REQ 7, 7.5).
+            resend.default_http_client = resend.RequestsClient(timeout=(3, 7))
+
+    def sendEmail(self, recipient, subject, html, idempotency_key=None):
 
         if self.dry_run:
 
@@ -44,18 +47,17 @@ class EmailService:
             "to": [recipient],
             "subject": subject,
             "html": html
-        })
-
-        print(f"Email accepted by provider: {recipient}")
+        }, {"idempotency_key": idempotency_key} if idempotency_key else None)
 
         return response
 
-    def sendPlainTextEmail(self, to, subject, body):
+    def sendPlainTextEmail(self, to, subject, body, idempotency_key=None):
 
         html = escape(body).replace("\n", "<br>")
 
         return self.sendEmail(
             recipient=to,
             subject=subject,
-            html=html
+            html=html,
+            idempotency_key=idempotency_key
         )
