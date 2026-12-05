@@ -1,5 +1,6 @@
 
 import uuid
+from app.routers.integration_auth import current_user_id, require_owner
 import logging
 
 from fastapi import (
@@ -72,12 +73,14 @@ def schedule_checkin(
 
     body: ScheduleCheckInIn,
 
+    actor: uuid.UUID = Depends(current_user_id),
     service: NotificationService = Depends(
         get_service
     )
 
 ):
 
+    require_owner(user_id, actor)
     try:
 
         checkin = service.scheduleCheckin(
@@ -134,12 +137,14 @@ def get_user_checkins(
 
     user_id: uuid.UUID,
 
+    actor: uuid.UUID = Depends(current_user_id),
     service: NotificationService = Depends(
         get_service
     )
 
 ):
 
+    require_owner(user_id, actor)
     try:
 
         service.getUser(user_id)
@@ -189,6 +194,7 @@ def get_checkin(
 
     check_in_id: uuid.UUID,
 
+    actor: uuid.UUID = Depends(current_user_id),
     service: NotificationService = Depends(
         get_service
     )
@@ -200,7 +206,7 @@ def get_checkin(
         check_in_id
     )
 
-    if checkin is None:
+    if checkin is None or checkin.user_id != actor:
 
         raise HTTPException(
             status_code=404,
@@ -224,12 +230,14 @@ def set_checkin_frequency(
 
     body: FrequencyIn,
 
+    actor: uuid.UUID = Depends(current_user_id),
     service: NotificationService = Depends(
         get_service
     )
 
 ):
 
+    require_owner(user_id, actor)
     try:
 
         checkin = service.updateCheckinFrequency(
@@ -290,12 +298,16 @@ def submit_checkin_feedback(
 
     body: FeedbackIn,
 
+    actor: uuid.UUID = Depends(current_user_id),
     service: NotificationService = Depends(
         get_service
     )
 
 ):
 
+    checkin = service.db.get(CheckIn, check_in_id)
+    if checkin is None or checkin.user_id != actor:
+        raise HTTPException(404, "Check-in not found.")
     try:
 
         next_checkin = service.recordFeedback(

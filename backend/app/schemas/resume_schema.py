@@ -130,3 +130,17 @@ class FullAnalysisOut(BaseModel):
     skill_gaps: SkillGapsOut | None = None
 
     recommendations: RecommendationsOut | None = None
+
+from uuid import UUID
+from datetime import datetime
+from app.prompts.schema import Resume
+
+class StoredResumeOut(BaseModel):
+    resume_id: UUID
+    filename: str
+    profile: Resume
+    updated_at: datetime
+    analysis: ResumeAnalysisOut | None = None
+
+class StoredComparisonRequest(BaseModel):
+    job_listing: str | dict[str, Any]
