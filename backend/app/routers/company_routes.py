@@ -1,0 +1,22 @@
+import uuid
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import select
+from app.database import get_db
+from app.services.company_evaluation_service import CompanyEvaluationService
+from app.models import UserProfile, MatchCriteria, JobListing
+
+def load_context(db,user_id,listing_id,require_criteria=True):
+    profile=db.scalar(select(UserProfile).where(UserProfile.user_id==user_id))
+    listing=db.get(JobListing,listing_id)
+    criteria=db.scalar(select(MatchCriteria).where(MatchCriteria.user_id==user_id))
+    if profile is None or listing is None or (require_criteria and criteria is None): raise HTTPException(404,'Profile, listing or criteria not found')
+    return profile,listing,criteria
+
+router=APIRouter(tags=['companies'])
+company_service=CompanyEvaluationService()
+
+@router.get('/users/{user_id}/listings/{listing_id}/company-evaluation')
+def evaluate_company(user_id:uuid.UUID,listing_id:uuid.UUID,db=Depends(get_db)):
+    _,listing,criteria=load_context(db,user_id,listing_id)
+    if listing.company is None: raise HTTPException(404,'Company not found')
+    return company_service.evaluateCompany(listing.company,criteria.work_preference or {})
