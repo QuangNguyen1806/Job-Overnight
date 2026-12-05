@@ -22,4 +22,3 @@ __all__ = [
     "UserProfile",
 ]
 
-from app.models.resume_record import ResumeRecord

@@ -1,14 +1,25 @@
 import os
+from pathlib import Path
 
+from dotenv import load_dotenv
 from sqlalchemy import MetaData, create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
+
+
+# Load .env from the project root
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+
+load_dotenv(BASE_DIR / ".env")
+
 
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
     "postgresql+psycopg://jobovernight:jobovernight@localhost:5432/jobovernight",
 )
 
+
 engine = create_engine(DATABASE_URL)
+
 SessionLocal = sessionmaker(engine)
 
 

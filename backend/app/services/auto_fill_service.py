@@ -1,7 +1,10 @@
 import json
 import re
 import phonenumbers
-
+from uuid import UUID
+from sqlalchemy import select
+from app.database import SessionLocal
+from app.models import UserProfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -47,21 +50,30 @@ class AutoFillService:
 
     def retrieveProfileData(self, user_id=None):
 
-        base_path = self.basePath()
+        if user_id is None:
+            raise ValueError("A user ID is required.")
 
-        resume_path = base_path / "resume_data.json"
+        user_id = UUID(str(user_id))
 
-        preferences_path = (
-            base_path / "application_preferences.json"
-        )
+        with SessionLocal() as db:
 
-        with open(resume_path, "r") as file:
-            user_profile = json.load(file)
+            profile = db.scalar(
+                select(UserProfile).where(
+                    UserProfile.user_id == user_id
+                )
+            )
 
-        with open(preferences_path, "r") as file:
-            preferences = json.load(file)
+            if profile is None:
+                raise ValueError("No profile found for this user.")
 
-        user_profile["application_preferences"] = preferences
+            if not profile.extracted_data:
+                raise ValueError("No resume found for this user.")
+
+            user_profile = dict(profile.extracted_data)
+
+        user_profile["application_preferences"] = {}
+
+        print("Resume profile retrieved from PostgreSQL.")
 
         return user_profile
 
@@ -200,8 +212,11 @@ class AutoFillService:
                 # Empty or capped lists mean the dropdown is searched by
                 # typing (school, location, ...), not browsed.
                 if field_data.get("role") == "combobox":
+                    option_count = len(field_data["options"])
+
                     field_data["typeahead"] = (
-                        len(field_data["options"]) in (0, TYPEAHEAD_CAP)
+                        option_count == 0
+                        or option_count >= TYPEAHEAD_CAP
                     )
 
             application_fields.append(field_data)
@@ -406,6 +421,62 @@ class AutoFillService:
             merged_fields[ai_field.field_id] = ai_field.answer
 
         return merged_fields
+
+
+    def prepareFieldMappings(
+        self,
+        user_profile,
+        application_fields
+    ):
+        """
+        Map application fields using stored profile data.
+
+        This method does not require Playwright or a browser.
+        It can be used by both the existing autofill service
+        and the browser extension API.
+        """
+
+        # STEP 1: Exact-ID mapping
+        mapped_fields = self.mapFields(
+            user_profile,
+            application_fields
+        )
+
+        print("\nID-mapped fields:")
+        print(list(mapped_fields.keys()))
+
+        # STEP 2: Rule-based mapping
+        rule_mapped, unresolved = self.mapFieldsByRules(
+            user_profile,
+            application_fields,
+            mapped_fields,
+            saved_answers=[]
+        )
+
+        mapped_fields.update(rule_mapped)
+
+        # STEP 3: AI mapping
+        ai_response = self.mapFieldsWithAI(
+            user_profile,
+            unresolved
+        )
+
+        print(
+            f"AI returned {len(ai_response.fields)} field mappings."
+        )
+
+        # STEP 4: Merge validated AI answers
+        mapped_fields = self.mergeMappedFields(
+            mapped_fields,
+            ai_response,
+            application_fields,
+            user_profile
+        )
+
+        print("\nFinal mapped field IDs:")
+        print(list(mapped_fields.keys()))
+
+        return mapped_fields
 
     # ------------------------------------------------------------------
     # Dropdowns
@@ -833,7 +904,6 @@ class AutoFillService:
     def run(self, application_url, resume_path, user_id=None, user_profile=None, interactive=True):
 
         if user_profile is None:
-
             if not interactive:
                 raise ValueError("A user profile is required.")
 
@@ -891,50 +961,11 @@ class AutoFillService:
                         f"{field.get('label')}{suffix}"
                     )
 
-                # STEP 2: Exact-ID mapping
-                mapped_fields = self.mapFields(
-                    user_profile,
-                    application_fields
+                # STEPS 2-5: Prepare field mappings
+                mapped_fields = self.prepareFieldMappings(
+                    user_profile=user_profile,
+                    application_fields=application_fields
                 )
-
-                print("\nID-mapped fields:")
-                print(list(mapped_fields.keys()))
-
-                # STEP 3: Rule / saved-answer mapping
-                rule_mapped, unresolved = self.mapFieldsByRules(
-                    user_profile,
-                    application_fields,
-                    mapped_fields,
-                    saved_answers=None if interactive else []
-                )
-
-                mapped_fields.update(rule_mapped)
-
-                # STEP 4: AI mapping for whatever is left
-                ai_response = self.mapFieldsWithAI(
-                    user_profile,
-                    unresolved
-                )
-
-                print("\nAI mapping results:")
-                if interactive:
-                    self.logOutcomes(
-                        application_url,
-                        application_fields,
-                        populated_fields,
-                        validation_results
-                    )
-
-                # STEP 5: Merge validated AI answers
-                mapped_fields = self.mergeMappedFields(
-                    mapped_fields,
-                    ai_response,
-                    application_fields,
-                    user_profile
-                )
-
-                print("\nFinal mapped field IDs:")
-                print(list(mapped_fields.keys()))
 
                 # STEP 6: Populate fields
                 populated_fields = self.populateFields(
@@ -994,12 +1025,13 @@ class AutoFillService:
                             + (f" ... +{more} more" if more > 0 else "")
                         )
 
-                self.logOutcomes(
-                    application_url,
-                    application_fields,
-                    populated_fields,
-                    validation_results
-                )
+                if interactive:
+                    self.logOutcomes(
+                        application_url,
+                        application_fields,
+                        populated_fields,
+                        validation_results
+                    )
 
                 
                 # STEP 10: Prepare structured results
@@ -1110,10 +1142,13 @@ class AutoFillService:
 
                 browser.close()
 
-
 if __name__ == "__main__":
 
     service = AutoFillService()
+
+    user_id = input(
+        "Enter user ID: "
+    ).strip()
 
     application_url = input(
         "Enter Greenhouse application URL: "
@@ -1125,7 +1160,12 @@ if __name__ == "__main__":
         / "resume.pdf"
     )
 
-    service.run(application_url, resume_path)
+    service.run(
+        application_url=application_url,
+        resume_path=resume_path,
+        user_id=user_id,
+        interactive=True
+    )
 
 
 # # https://job-boards.greenhouse.io/spacex/jobs/8962799002?gh_jid=8962799002

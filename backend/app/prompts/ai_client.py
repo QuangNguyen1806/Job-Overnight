@@ -1,75 +1,3 @@
-# # from google import genai
-# # from google.genai import types
-# # from dotenv import load_dotenv
-# # import os, json
-
-# # load_dotenv()
-
-
-# # client = genai.Client(api_key=os.getenv("GOOGLE_API_KEY"))
-
-
-# # def generate_json(prompt, schema):
-# #     response = client.models.generate_content(
-# #         model="gemini-3.5-flash",
-# #         contents=prompt,
-# #         config=types.GenerateContentConfig(
-# #             response_mime_type="application/json",
-# #             response_schema=schema,
-# #         )
-# #     )
-
-# #     return response.parsed
-
-# from google import genai
-# from google.genai import types
-# from dotenv import load_dotenv
-# import os
-# import time
-
-# load_dotenv()
-
-# client = genai.Client(api_key=os.getenv("GOOGLE_API_KEY"))
-
-
-# def generate_json(prompt, schema):
-#     max_retries = 3
-
-#     for attempt in range(max_retries):
-#         try:
-#             response = client.models.generate_content(
-#                 model="gemini-3.5-flash",
-#                 contents=prompt,
-#                 config=types.GenerateContentConfig(
-#                     response_mime_type="application/json",
-#                     response_schema=schema,
-#                 )
-#             )
-
-#             return response.parsed
-
-#         except Exception as e:
-#             error_message = str(e)
-
-#             # Retry temporary API errors
-#             if "503" in error_message or "429" in error_message:
-
-#                 if attempt == max_retries - 1:
-#                     raise
-
-#                 wait_time = 2 ** attempt
-
-#                 print(
-#                     f"Gemini temporarily unavailable. "
-#                     f"Retrying in {wait_time} seconds..."
-#                 )
-
-#                 time.sleep(wait_time)
-
-#             else:
-#                 # Don't retry other errors
-#                 raise
-
 
 import os
 import time
@@ -86,22 +14,34 @@ from openai import (
 
 load_dotenv()
 
-API_KEY = os.getenv("OPENROUTER_API_KEY")
 
-MODEL = os.getenv(
-    "OPENROUTER_MODEL",
-    "openrouter/free"
-)
+def get_ai_client():
 
-if not API_KEY:
-    raise ValueError("OPENROUTER_API_KEY is missing.")
+    api_key = os.getenv("OPENROUTER_API_KEY")
 
-client = OpenAI(
-    base_url="https://openrouter.ai/api/v1",
-    api_key=API_KEY,
-    max_retries=0,
-    timeout=120.0
-)
+    if not api_key:
+        raise RuntimeError(
+            "OPENROUTER_API_KEY is not configured."
+        )
+
+    return OpenAI(
+        api_key=api_key,
+        base_url="https://openrouter.ai/api/v1",
+        max_retries=0,
+        timeout=120.0
+    )
+
+
+def get_model():
+
+    model = os.getenv("OPENROUTER_MODEL")
+
+    if not model:
+        raise RuntimeError(
+            "OPENROUTER_MODEL is not configured."
+        )
+
+    return model
 
 
 def prepare_schema(schema):
@@ -138,6 +78,10 @@ def prepare_schema(schema):
 
 def generate_json(prompt, schema):
 
+    # Initialize only when an AI request is made.
+    model = get_model()
+    client = get_ai_client()
+
     max_retries = 3
 
     json_schema = prepare_schema(schema)
@@ -148,7 +92,7 @@ def generate_json(prompt, schema):
 
             response = client.chat.completions.create(
 
-                model=MODEL,
+                model=model,
 
                 messages=[
                     {
@@ -178,7 +122,8 @@ def generate_json(prompt, schema):
 
                 extra_body={
                     "provider": {
-                        "require_parameters": True
+                        "require_parameters": True,
+                        "data_collection": "deny"
                     }
                 }
             )
@@ -218,7 +163,9 @@ def generate_json(prompt, schema):
             if attempt == max_retries - 1:
                 raise
 
-            wait_time = (2 ** attempt) + random.uniform(0, 1)
+            wait_time = (
+                (2 ** attempt) + random.uniform(0, 1)
+            )
 
             print(
                 f"OpenRouter API error {e.status_code}. "
@@ -236,7 +183,9 @@ def generate_json(prompt, schema):
             if attempt == max_retries - 1:
                 raise
 
-            wait_time = (2 ** attempt) + random.uniform(0, 1)
+            wait_time = (
+                (2 ** attempt) + random.uniform(0, 1)
+            )
 
             print(
                 f"Connection or response validation failed "

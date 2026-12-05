@@ -1,36 +1,30 @@
 
 from typing import Any
+from uuid import UUID
 
 from pydantic import BaseModel, Field
+
+from app.prompts.schema import Resume
 
 
 # ==========================================
 # REQUEST SCHEMAS
 # ==========================================
 
-class ResumeAnalysisRequest(BaseModel):
-
-    user_profile: dict[str, Any] = Field(
-        min_length=1
-    )
-
-
-class JobComparisonRequest(BaseModel):
-
-    user_profile: dict[str, Any] = Field(
-        min_length=1
-    )
+class StoredComparisonRequest(BaseModel):
 
     job_listing: str | dict[str, Any]
 
 
-class FullAnalysisRequest(BaseModel):
+# ==========================================
+# STORED RESUME RESPONSE
+# ==========================================
 
-    user_profile: dict[str, Any] = Field(
-        min_length=1
-    )
+class StoredResumeOut(BaseModel):
 
-    job_listing: str | dict[str, Any] | None = None
+    profile_id: UUID
+
+    profile: Resume
 
 
 # ==========================================
@@ -130,17 +124,3 @@ class FullAnalysisOut(BaseModel):
     skill_gaps: SkillGapsOut | None = None
 
     recommendations: RecommendationsOut | None = None
-
-from uuid import UUID
-from datetime import datetime
-from app.prompts.schema import Resume
-
-class StoredResumeOut(BaseModel):
-    resume_id: UUID
-    filename: str
-    profile: Resume
-    updated_at: datetime
-    analysis: ResumeAnalysisOut | None = None
-
-class StoredComparisonRequest(BaseModel):
-    job_listing: str | dict[str, Any]
