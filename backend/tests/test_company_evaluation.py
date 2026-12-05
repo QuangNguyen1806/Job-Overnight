@@ -7,3 +7,21 @@ def test_insufficient_reviews():
         (company_id=1, employee_reviews=[]), {'culture':True})['status']=='Insufficient Data'
 
  
+
+def reviews(**ratings):
+    return [{'ratings': ratings}] * 3
+
+
+def test_empty_preferences_average_every_rated_category():
+    result = CompanyEvaluationService().evaluateCompany(
+        N(company_id=1, employee_reviews=reviews(culture=5, remote=4)), {})
+    assert result['status'] == 'Scored'
+    assert result['company_score'] == 90
+    assert result['breakdown'] == {'culture': 100, 'remote': 80}
+
+
+def test_false_preferences_are_ignored():
+    result = CompanyEvaluationService().evaluateCompany(
+        N(company_id=1, employee_reviews=reviews(culture=5, remote=1)), {'culture': True, 'remote': False})
+    assert result['company_score'] == 100
+    assert result['breakdown'] == {'culture': 100}
