@@ -16,7 +16,9 @@ class CompanyEvaluationService:
 
     def calculateAlignmentScore(self, company, user_preferences):
         ratings = self.analyzeReviews(company.employee_reviews or [])
-        breakdown = {k: ratings.get(k) for k in user_preferences}
+        # Only preferences set to true count; with none, score every category that has 3+ ratings.
+        wanted = [k for k, v in (user_preferences or {}).items() if v]
+        breakdown = {k: ratings.get(k) for k in wanted or ratings}
         values = list(breakdown.values())
         return (round(sum(values)/len(values)) if values and None not in values else None), breakdown
 
