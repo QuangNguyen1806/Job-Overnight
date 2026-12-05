@@ -31,13 +31,20 @@ class CheckInOut(BaseModel):
     user_feedback: str | None
 
 
-def no_email_provider(to, subject, body):
-    raise RuntimeError("Email Service provider is not chosen yet")
+def no_email_provider(to, subject, body, idempotency_key):
+    raise RuntimeError("Email is sent by checkin_worker")
 
 
 def get_service(db: Session = Depends(get_db)):
-    # These routes never send email; sending happens in sendDueCheckins.
+    # These routes never send email; checkin_worker does.
     return NotificationService(db, no_email_provider)
+
+
+@router.post("/users/{user_id}/checkins", response_model=CheckInOut)
+def schedule_checkin(user_id: uuid.UUID, service: NotificationService = Depends(get_service)):
+    if service.db.get(User, user_id) is None:
+        raise HTTPException(404, "user not found")
+    return service.scheduleCheckin(user_id)
 
 
 @router.put("/users/{user_id}/checkins/frequency", response_model=CheckInOut)
