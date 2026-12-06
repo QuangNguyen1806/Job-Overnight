@@ -9,18 +9,24 @@ class CompanyEvaluationService:
     def analyzeReviews(self, company_reviews):
         ratings = {}
         for review in company_reviews:
-            for key, value in review.get('ratings', {}).items():
+            # Skip a malformed review instead of failing the whole company.
+            review_ratings = review.get('ratings') if isinstance(review, dict) else None
+            if not isinstance(review_ratings, dict):
+                continue
+            for key, value in review_ratings.items():
                 if type(value) in (int, float) and 1 <= value <= 5:
                     ratings.setdefault(key, []).append(value)
         return {k: round(sum(v)/len(v)*20) for k,v in ratings.items() if len(v)>=3}
 
     def calculateAlignmentScore(self, company, user_preferences):
         ratings = self.analyzeReviews(company.employee_reviews or [])
-        # Only preferences set to true count; with none, score every category that has 3+ ratings.
-        wanted = [k for k, v in (user_preferences or {}).items() if v]
-        breakdown = {k: ratings.get(k) for k in wanted or ratings}
-        values = list(breakdown.values())
-        return (round(sum(values)/len(values)) if values and None not in values else None), breakdown
+        # No preferences set: score every category that has 3+ ratings.
+        # Preferences set: only the ones that are true count, so all-false scores nothing.
+        keys = [k for k, v in user_preferences.items() if v] if user_preferences else ratings
+        breakdown = {k: ratings.get(k) for k in keys}
+        # Categories without 3+ ratings stay in the breakdown as None but are left out of the score.
+        values = [v for v in breakdown.values() if v is not None]
+        return (round(sum(values)/len(values)) if values else None), breakdown
 
     def evaluateCompany(self, company, user_preferences):
         from types import SimpleNamespace
