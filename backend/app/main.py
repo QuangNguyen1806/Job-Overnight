@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.routers.resume_routes import router as resume_router
 from app.routers.checkin_routes import router as checkin_router
-
+from app.routers.company_routes import router as company_router 
 
 app = FastAPI(
     title="Job-Overnight API",
@@ -33,6 +33,7 @@ app.add_middleware(
 # Register API routers
 app.include_router(resume_router)
 app.include_router(checkin_router)
+app.include_router(company_router)
 
 
 # Enable autofill routes when configured
@@ -47,3 +48,5 @@ if os.getenv("ENABLE_APPLICATION_ROUTES") == "1":
 @app.get("/health")
 def health_check():
     return {"status": "healthy"}
+
+app.include_router(company_routes.router)
