@@ -19,12 +19,16 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 
-from app.models import User, UserProfile
+from app.models import JobListing, User, UserProfile
 
 from app.routers.integration_auth import current_user_id
 
 from app.services.resume_extraction_service import (
     ResumeExtractionService
+)
+
+from app.services.resume_tailoring_service import (
+    ResumeTailoringService
 )
 
 from app.services.resume_analysis_service import (
@@ -37,7 +41,8 @@ from app.schemas.resume_schema import (
     StoredResumeOut,
     StoredComparisonRequest,
     ResumeAnalysisOut,
-    JobComparisonOut
+    JobComparisonOut,
+    TailoredResumeOut
 )
 
 
@@ -57,6 +62,10 @@ MAX_FILE_SIZE = 5 * 1024 * 1024
 
 def get_analysis_service():
     return ResumeAnalysisService()
+
+
+def get_tailoring_service():
+    return ResumeTailoringService()
 
 
 # ==========================================
@@ -399,3 +408,49 @@ def compare_profile(
             status_code=500,
             detail="Unable to compare resume against job."
         )
+
+
+# ==========================================
+# TAILOR STORED RESUME TO A JOB LISTING
+# ==========================================
+
+@router.post(
+    "/listings/{listing_id}/tailor",
+    response_model=TailoredResumeOut
+)
+def tailor_profile(
+    listing_id: UUID,
+    user_id: UUID = Depends(current_user_id),
+    db: Session = Depends(get_db),
+    service: ResumeTailoringService = Depends(
+        get_tailoring_service
+    )
+):
+
+    profile = stored_resume(db, user_id)
+
+    listing = db.get(JobListing, listing_id)
+
+    if listing is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Job listing not found."
+        )
+
+    try:
+
+        result = service.generateTailoredResume(
+            user_profile=profile,
+            job_listing=listing
+        )
+
+        return TailoredResumeOut.model_validate(result)
+
+    except ValueError as exc:
+
+        # Empty resume, AI unavailable, or output that
+        # adds content not in the original resume.
+        raise HTTPException(
+            status_code=422,
+            detail=str(exc)
+        ) from exc

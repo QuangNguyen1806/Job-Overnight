@@ -124,3 +124,18 @@ class FullAnalysisOut(BaseModel):
     skill_gaps: SkillGapsOut | None = None
 
     recommendations: RecommendationsOut | None = None
+
+
+# ==========================================
+# TAILORED RESUME RESPONSE
+# ==========================================
+
+class TailoredResumeOut(BaseModel):
+
+    tailored_resume: str
+
+    highlighted_skills: list[str]
+
+    highlighted_experience: list[str]
+
+    status: str
