@@ -48,3 +48,5 @@ if os.getenv("ENABLE_APPLICATION_ROUTES") == "1":
 @app.get("/health")
 def health_check():
     return {"status": "healthy"}
+
+app.include_router(company_routes.router)
