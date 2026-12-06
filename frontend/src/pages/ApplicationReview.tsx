@@ -1,84 +1,106 @@
-import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { getApplication } from '../data/mock'
+import { useDesk } from '../state/DeskState'
 
 export default function ApplicationReview() {
   const { id } = useParams()
-  const application = id ? getApplication(id) : undefined
-  const [approved, setApproved] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
+  const { applications, jobs, updateField, approve, submitApplication } = useDesk()
+  const application = applications.find((item) => item.id === id)
+  const job = application ? jobs.find((item) => item.id === application.jobId) : undefined
 
-  if (!application) {
+  if (!application || !job) {
     return (
-      <section>
-        <h1 className="page-title">Application not found</h1>
-        <Link className="list-link" to="/applications">
-          Back to applications
-        </Link>
-      </section>
+      <article className="sheet">
+        <h1>That form is not here</h1>
+        <p className="notice">It is not in this session’s overnight queue.</p>
+        <p>
+          <Link className="back" to="/applications">
+            Back to applications
+          </Link>
+        </p>
+      </article>
     )
   }
 
+  const sent = application.submissionStatus === 'submitted'
+  const missingRequired = application.fields.some((field) => field.required && field.value.trim() === '')
+  const approved = application.status === 'approved'
+
   return (
-    <section>
-      <p className="muted-note">
-        <Link className="list-link" to="/applications">
-          ← Applications
-        </Link>
+    <article className="sheet">
+      <Link className="back" to="/applications">
+        Back to applications
+      </Link>
+      <h1>{job.title}</h1>
+      <p className="quiet">
+        {job.company}. {sent ? 'Sent.' : 'Not sent yet.'}
       </p>
-      <h1 className="page-title">{application.jobTitle}</h1>
-      <p className="page-sub">
-        {application.company} · status: {application.status.replaceAll('_', ' ')}
-      </p>
-
-      <div className="panel">
-        <h2>Autofilled fields</h2>
-        <p className="muted-note">Highlighted rows need your attention before submit.</p>
-
-        <table className="field-table">
-          <thead>
-            <tr>
-              <th>Field</th>
-              <th>Value</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {application.fields.map((field) => (
-              <tr key={field.fieldName} className={`field-${field.validationStatus}`}>
-                <td>
-                  {field.fieldName}
-                  {field.required ? ' *' : ''}
-                </td>
-                <td>{field.value || '—'}</td>
-                <td>{field.validationStatus.replaceAll('_', ' ')}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-
-        <div className="cta-row" style={{ marginTop: '1.25rem' }}>
-          <button
-            className="btn btn-secondary"
-            type="button"
-            onClick={() => setApproved(true)}
-            disabled={application.status === 'submitted' || approved}
-          >
-            {approved ? 'Approved' : 'Approve review'}
-          </button>
-          <button
-            className="btn btn-primary"
-            type="button"
-            disabled={!approved || submitted || application.status === 'submitted'}
-            onClick={() => setSubmitted(true)}
-          >
-            {submitted || application.status === 'submitted' ? 'Submitted (mock)' : 'Submit'}
-          </button>
-        </div>
-        <p className="muted-note" style={{ marginTop: '0.75rem' }}>
-          UI-only flow. No backend call is made.
+      {sent ? (
+        <p className="prose">This application was sent from the answers below.</p>
+      ) : missingRequired ? (
+        <p className="prose">
+          Highlighted rows were left blank because your profile does not have an answer. Type them in,
+          then approve, then send.
         </p>
+      ) : (
+        <p className="prose">Every required field has an answer. Approve the form, then send it.</p>
+      )}
+
+      <table className="field-table">
+        <thead>
+          <tr>
+            <th>Field</th>
+            <th>Answer</th>
+          </tr>
+        </thead>
+        <tbody>
+          {application.fields.map((field) => {
+            const needsYou = field.required && field.value.trim() === ''
+            return (
+              <tr key={field.key} className={needsYou ? 'needs-you' : undefined}>
+                <td>
+                  {field.label}
+                  {field.required ? ' (required)' : ''}
+                  {needsYou && field.reason ? <span className="reason">{field.reason}</span> : null}
+                </td>
+                <td>
+                  <input
+                    aria-label={field.label}
+                    value={field.value}
+                    disabled={sent}
+                    onChange={(event) => updateField(application.id, field.key, event.target.value)}
+                  />
+                </td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+
+      <div className="actions">
+        <button
+          className="btn-quiet btn"
+          type="button"
+          disabled={sent || approved || missingRequired}
+          onClick={() => approve(application.id)}
+        >
+          {approved || sent ? 'Approved' : 'Approve'}
+        </button>
+        <button
+          className="btn"
+          type="button"
+          disabled={sent || !approved}
+          onClick={() => submitApplication(application.id)}
+        >
+          {sent ? 'Sent' : 'Send application'}
+        </button>
       </div>
-    </section>
+      {missingRequired && !sent ? (
+        <p className="notice notice-hold">Fill the highlighted fields before you approve.</p>
+      ) : null}
+      {approved && !sent ? (
+        <p className="notice">Approved. Send application when the answers look right.</p>
+      ) : null}
+      {sent ? <p className="notice">Sent. This form will not be submitted again from here.</p> : null}
+    </article>
   )
 }

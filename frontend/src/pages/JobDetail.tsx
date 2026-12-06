@@ -1,84 +1,157 @@
-import { Link, useParams } from 'react-router-dom'
-import { getJob } from '../data/mock'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import Stamp from '../components/Stamp'
+import { useDesk } from '../state/DeskState'
 
 export default function JobDetail() {
   const { id } = useParams()
-  const job = id ? getJob(id) : undefined
+  const navigate = useNavigate()
+  const { jobs, startApplication } = useDesk()
+  const job = jobs.find((item) => item.id === id)
 
   if (!job) {
     return (
-      <section>
-        <h1 className="page-title">Job not found</h1>
-        <Link className="list-link" to="/jobs">
-          Back to jobs
-        </Link>
-      </section>
+      <article className="sheet">
+        <h1>That job is not on the desk</h1>
+        <p className="notice">It may have been removed from the overnight list.</p>
+        <p>
+          <Link className="back" to="/jobs">
+            Back to jobs
+          </Link>
+        </p>
+      </article>
     )
   }
 
   return (
-    <section>
-      <p className="muted-note">
-        <Link className="list-link" to="/jobs">
-          ← Jobs
-        </Link>
+    <article className="sheet">
+      <Link className="back" to="/jobs">
+        Back to jobs
+      </Link>
+      <h1>{job.title}</h1>
+      <p className="quiet">
+        {job.company}, {job.location}. {job.industry}.{' '}
+        {job.salary ? `$${job.salary.toLocaleString()} posted.` : 'No salary posted.'}
       </p>
-      <h1 className="page-title">{job.title}</h1>
-      <p className="page-sub">
-        {job.company} · {job.location} · ${job.salary.toLocaleString()}
+      <p className="actions">
+        <Stamp pass={job.autoApplyEligible} score={job.matchScore} />
       </p>
+      <p className="prose">{job.description}</p>
 
-      <div className="panel stack">
-        <p className="lede">{job.description}</p>
-
-        <div className="score-grid">
-          <div className="score-card">
-            <span>MMT match</span>
-            <strong>{job.matchScore}</strong>
-          </div>
-          <div className="score-card">
-            <span>Resume</span>
-            <strong>{job.resumeScore}</strong>
-          </div>
-          <div className="score-card">
-            <span>Company</span>
-            <strong>{job.companyScore}</strong>
-          </div>
+      <div className="facts">
+        <div className="fact">
+          <span>Match</span>
+          <strong>{job.matchScore}</strong>
         </div>
+        <div className="fact">
+          <span>Resume</span>
+          <strong>{job.resumeScore}</strong>
+        </div>
+        <div className="fact">
+          <span>Company</span>
+          <strong>{job.companyScore ?? '—'}</strong>
+        </div>
+      </div>
 
+      <h2>Why this score</h2>
+      {job.failedCriteria.length === 0 ? (
+        <p className="prose">Every rule you set was met. Auto-fill is available.</p>
+      ) : (
+        <ul>
+          {job.failedCriteria.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      )}
+
+      <div className="split">
         <div>
-          <h3>Required skills</h3>
-          <div className="chip-list">
-            {job.requiredSkills.map((skill) => (
-              <span className="chip" key={skill}>
-                {skill}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        {job.failedCriteria.length > 0 ? (
-          <div>
-            <h3>Failed criteria</h3>
-            <ul className="plain">
-              {job.failedCriteria.map((item) => (
-                <li key={item}>{item}</li>
+          <h2>On your resume</h2>
+          {job.matchedSkills.length === 0 ? (
+            <p className="quiet">None of the required skills are on your profile.</p>
+          ) : (
+            <ul className="skill-list">
+              {job.matchedSkills.map((skill) => (
+                <li key={skill}>{skill}</li>
               ))}
             </ul>
-          </div>
-        ) : null}
-
-        <div className="cta-row">
-          <button className="btn btn-primary" type="button" disabled={!job.autoApplyEligible}>
-            {job.autoApplyEligible ? 'Auto-apply (UI only)' : 'Auto-apply disabled'}
-          </button>
-          {!job.autoApplyEligible ? (
-            <span className="muted-note">Score below 75 — apply manually if you still want to.</span>
+          )}
+        </div>
+        <div>
+          <h2>Missing</h2>
+          {job.missingSkills.length === 0 ? (
+            <p className="quiet">No skill gaps for this posting.</p>
           ) : (
-            <span className="muted-note">Backend autofill will connect later.</span>
+            <ul className="skill-list missing">
+              {job.missingSkills.map((skill) => (
+                <li key={skill}>{skill}</li>
+              ))}
+            </ul>
           )}
         </div>
       </div>
-    </section>
+
+      <h2>Workplace</h2>
+      <p className="prose">{job.companySummary}</p>
+      {job.strengths.length > 0 ? (
+        <ul>
+          {job.strengths.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      ) : null}
+      {job.concerns.length > 0 ? (
+        <ul>
+          {job.concerns.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      ) : null}
+
+      {job.learning.length > 0 ? (
+        <>
+          <h2>If you want to close the gap</h2>
+          <ul>
+            {job.learning.map((item) => (
+              <li key={item.skill}>
+                {item.skill}.{' '}
+                <a href={item.url} target="_blank" rel="noreferrer">
+                  {item.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+
+      <h2>Resume, rewritten for this posting</h2>
+      <p className="prose">{job.tailoredResume}</p>
+
+      <div className="actions">
+        {job.autoApplyEligible ? (
+          <button
+            className="btn"
+            type="button"
+            onClick={() => {
+              const applicationId = startApplication(job.id)
+              navigate(`/applications/${applicationId}`)
+            }}
+          >
+            Fill this application
+          </button>
+        ) : (
+          <button className="btn" type="button" disabled>
+            Fill this application
+          </button>
+        )}
+      </div>
+      {job.autoApplyEligible ? (
+        <p className="notice">You will review every field before it can be sent.</p>
+      ) : (
+        <p className="notice notice-hold">
+          Auto-fill stays off because this posting missed your minimum. You can still apply on the
+          company site yourself.
+        </p>
+      )}
+    </article>
   )
 }

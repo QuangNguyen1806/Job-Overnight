@@ -1,8 +1,8 @@
-# Job Overnight — frontend
+# Job Overnight frontend
 
-Simple React (Vite + TypeScript) starter UI for Job Overnight.
+React (Vite + TypeScript) desk for reviewing applications that were scored and filled overnight.
 
-Uses **mock data only**. No backend or database connection yet.
+Session mock data only. Nothing calls the backend yet.
 
 ## Run
 
@@ -11,11 +11,10 @@ npm install
 npm run dev
 ```
 
-## Routes
+## Screens
 
-- `/` — home
-- `/profile` — edit mock profile (session-local)
-- `/jobs` — job list with MMT scores
-- `/jobs/:id` — job detail / auto-apply gate
-- `/applications` — application list
-- `/applications/:id` — review autofilled fields before submit
+- `/` — forms waiting from last night, and jobs on hold
+- `/jobs` and `/jobs/:id` — match, resume, and company scores, skill gaps, tailored resume
+- `/applications` and `/applications/:id` — fill missing fields, approve, then send
+- `/profile` — the only facts auto-fill is allowed to use
+- `/check-ins` — schedule and a note about interviews or offers

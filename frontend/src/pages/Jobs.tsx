@@ -1,47 +1,57 @@
 import { Link } from 'react-router-dom'
-import { mockJobs } from '../data/mock'
+import Stamp from '../components/Stamp'
+import { useDesk } from '../state/DeskState'
 
 export default function Jobs() {
-  return (
-    <section>
-      <h1 className="page-title">Jobs</h1>
-      <p className="page-sub">Mock listings with Minimum Match Threshold (MMT) scores.</p>
+  const { jobs } = useDesk()
+  const ready = jobs.filter((job) => job.autoApplyEligible)
+  const held = jobs.filter((job) => !job.autoApplyEligible)
 
-      <div className="stack">
-        {mockJobs.map((job) => (
-          <article key={job.id} className="panel">
-            <div className="row">
-              <div>
-                <h2>
-                  <Link className="list-link" to={`/jobs/${job.id}`}>
-                    {job.title}
-                  </Link>
-                </h2>
-                <p className="meta">
-                  {job.company} · {job.location} · ${job.salary.toLocaleString()}
-                </p>
-                <div className="chip-list" style={{ marginTop: '0.75rem' }}>
-                  {job.requiredSkills.map((skill) => (
-                    <span className="chip" key={skill}>
-                      {skill}
-                    </span>
-                  ))}
-                </div>
-                <div style={{ marginTop: '0.75rem' }}>
-                  {job.autoApplyEligible ? (
-                    <span className="badge badge-ok">Auto-apply eligible</span>
-                  ) : (
-                    <span className="badge badge-bad">Below MMT — manual only</span>
-                  )}
-                </div>
-              </div>
-              <div className={`score ${job.matchScore < 75 ? 'low' : ''}`} title="MMT score">
-                {job.matchScore}
-              </div>
-            </div>
-          </article>
+  return (
+    <article className="sheet">
+      <h1>Jobs</h1>
+      <p className="lede">
+        Each score is out of 100. A job under 75, or one that breaks a rule you marked as required, stays
+        on hold.
+      </p>
+
+      <h2>Clears your minimum</h2>
+      <ul className="queue">
+        {ready.map((job) => (
+          <li key={job.id}>
+            <Link to={`/jobs/${job.id}`}>
+              <span>
+                <span className="row-title">{job.title}</span>
+                <span className="quiet">
+                  {job.company}, {job.location}
+                </span>
+                <span className="quiet">
+                  {job.salary ? `$${job.salary.toLocaleString()} posted` : 'Salary not posted'}
+                </span>
+              </span>
+              <Stamp pass score={job.matchScore} />
+            </Link>
+          </li>
         ))}
-      </div>
-    </section>
+      </ul>
+
+      <h2>On hold</h2>
+      <ul className="queue">
+        {held.map((job) => (
+          <li key={job.id}>
+            <Link to={`/jobs/${job.id}`}>
+              <span>
+                <span className="row-title">{job.title}</span>
+                <span className="quiet">
+                  {job.company}, {job.location}
+                </span>
+                <span className="quiet">{job.failedCriteria[0]}</span>
+              </span>
+              <Stamp pass={false} score={job.matchScore} />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </article>
   )
 }
