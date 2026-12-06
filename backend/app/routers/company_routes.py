@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from app.database import get_db
 from app.services.company_evaluation_service import CompanyEvaluationService
+from app.services.labor_compliance_provider import labor_provider_from_env
 from app.models import UserProfile, MatchCriteria, JobListing
 
 def load_context(db,user_id,listing_id,require_criteria=True):
@@ -13,7 +14,7 @@ def load_context(db,user_id,listing_id,require_criteria=True):
     return profile,listing,criteria
 
 router=APIRouter(tags=['companies'])
-company_service=CompanyEvaluationService()
+company_service=CompanyEvaluationService(labor_provider=labor_provider_from_env())
 
 @router.get('/users/{user_id}/listings/{listing_id}/company-evaluation')
 def evaluate_company(user_id:uuid.UUID,listing_id:uuid.UUID,db=Depends(get_db)):
