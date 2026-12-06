@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Job-Overnight</title>
+  <link rel="stylesheet" href="popup.css">
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <header><h1>Job-Overnight</h1><p>Application Autofill Assistant</p></header>
+  <main>
+    <p id="page">Checking active tab…</p>
+    <p id="job"></p>
+    <button id="start" disabled>Start Autofill</button>
+    <section aria-label="Application progress">
+      <h2>Application progress</h2>
+      <p id="status" role="status" aria-live="polite">Loading…</p>
+      <dl>
+        <div><dt>Detected</dt><dd id="total">—</dd></div>
+        <div><dt>Mapped</dt><dd id="mapped">—</dd></div>
+        <div><dt>Populated</dt><dd id="populated">—</dd></div>
+        <div><dt>Verified</dt><dd id="verified">—</dd></div>
+        <div><dt>Manual review</dt><dd id="manual">—</dd></div>
+        <div><dt>Resume</dt><dd id="resume">—</dd></div>
+      </dl>
+      <p id="submission">Submission: —</p>
+    </section>
+    <p id="hint">Attach your resume on the employer's page before validating.</p>
+    <button id="validate" class="secondary" disabled>Validate &amp; Save Results</button>
+    <hr>
+    <p>Review all answers and submit on the employer's website yourself. This extension never submits applications.</p>
+    <label class="check"><input type="checkbox" id="confirmed" disabled> I have already submitted this application.</label>
+    <button id="confirm" class="secondary" disabled>Confirm Manual Submission</button>
+    <p id="error" role="alert" hidden></p>
+  </main>
+</body>
+</html>

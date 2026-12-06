@@ -1,0 +1,193 @@
+{
+    "name": "ALEX MICHAEL MORGAN",
+    "first_name": "ALEX",
+    "middle_name": "MICHAEL",
+    "last_name": "MORGAN",
+    "email": "alex.morgan@example.com",
+    "phone": "+12025550142",
+    "phone_region": "US",
+    "phone_country_code": "+1",
+    "location": "100 Example Avenue, Austin TX, 78701",
+    "address": {
+        "street_address": "100 Example Avenue",
+        "city": "Austin",
+        "state": "Texas",
+        "zip_code": "78701",
+        "country": "United States"
+    },
+    "linkedin": "https://example.com/linkedin/alexmorgan",
+    "github": "https://example.com/github/alexmorgan",
+    "portfolio": "https://example.com/portfolio/alexmorgan",
+    "professional_summary": "Computer Science student with experience in full-stack development, backend engineering, cloud computing and database management. Passionate about building scalable and secure software applications.",
+    "education": [
+        {
+            "institution": "University of Texas at Austin",
+            "degree": "Bachelor's Degree",
+            "degree_title": "Bachelor of Science in Computer Science",
+            "field_of_study": "Computer Science",
+            "start_date": "2023-08",
+            "end_date": "2027-05",
+            "currently_enrolled": true,
+            "gpa": "3.75/4.00",
+            "coursework": [
+                "Data Structures and Algorithms",
+                "Operating Systems",
+                "Database Systems",
+                "Computer Networks",
+                "Software Engineering",
+                "Computer Security"
+            ],
+            "honors": [
+                "Dean's List"
+            ]
+        }
+    ],
+    "experience": [
+        {
+            "company": "Example Technologies",
+            "title": "Software Engineering Intern",
+            "location": "Austin, Texas",
+            "start_date": "2026-05",
+            "end_date": "2026-08",
+            "currently_employed": false,
+            "responsibilities": [
+                "Developed REST API endpoints using Python and FastAPI.",
+                "Implemented database queries and migrations using PostgreSQL.",
+                "Collaborated with frontend developers to integrate backend services.",
+                "Wrote automated unit tests using Pytest."
+            ],
+            "achievements": [
+                "Reduced average API response time by 25%.",
+                "Increased backend test coverage to 85%."
+            ]
+        }
+    ],
+    "projects": [
+        {
+            "name": "TaskFlow",
+            "description": "A full-stack task management application for collaborative teams.",
+            "technologies": [
+                "React",
+                "FastAPI",
+                "PostgreSQL",
+                "Docker"
+            ],
+            "responsibilities": [
+                "Designed and implemented REST API endpoints.",
+                "Developed a responsive frontend using React.",
+                "Implemented JWT-based authentication.",
+                "Containerized the application using Docker."
+            ],
+            "achievements": [
+                "Supported simultaneous access by 100 simulated users.",
+                "Reduced database query execution time by 30%."
+            ],
+            "url": "https://example.com/projects/taskflow"
+        },
+        {
+            "name": "SecureVault",
+            "description": "A secure password management application.",
+            "technologies": [
+                "Python",
+                "Flask",
+                "PostgreSQL",
+                "AES",
+                "bcrypt"
+            ],
+            "responsibilities": [
+                "Implemented encryption for stored credentials.",
+                "Developed secure user authentication.",
+                "Added password strength evaluation.",
+                "Implemented role-based access control."
+            ],
+            "achievements": [
+                "Implemented encryption for all stored credentials.",
+                "Prevented unauthorized access during security testing."
+            ],
+            "url": "https://example.com/projects/securevault"
+        },
+        {
+            "name": "WeatherTrack",
+            "description": "A web application that displays real-time weather forecasts.",
+            "technologies": [
+                "JavaScript",
+                "React",
+                "OpenWeather API"
+            ],
+            "responsibilities": [
+                "Integrated a third-party weather API.",
+                "Implemented location-based weather searches.",
+                "Developed a responsive dashboard."
+            ],
+            "achievements": [
+                "Implemented weather search functionality for multiple cities."
+            ],
+            "url": "https://example.com/projects/weathertrack"
+        },
+        {
+            "name": "PriceMonitor",
+            "description": "An automated product price tracking and notification service.",
+            "technologies": [
+                "Python",
+                "FastAPI",
+                "PostgreSQL",
+                "Redis",
+                "Docker"
+            ],
+            "responsibilities": [
+                "Developed scheduled background tasks.",
+                "Implemented email notifications for price changes.",
+                "Designed the database schema.",
+                "Integrated external product APIs."
+            ],
+            "achievements": [
+                "Successfully monitored 500 simulated products.",
+                "Prevented duplicate email notifications."
+            ],
+            "url": "https://example.com/projects/pricemonitor"
+        }
+    ],
+    "technical_skills": [
+        "Python",
+        "JavaScript",
+        "TypeScript",
+        "Java",
+        "C++",
+        "SQL",
+        "React",
+        "FastAPI",
+        "Flask",
+        "PostgreSQL",
+        "MySQL",
+        "Redis",
+        "Docker",
+        "Git",
+        "Linux",
+        "AWS",
+        "REST APIs",
+        "Pytest",
+        "HTML",
+        "CSS"
+    ],
+    "soft_skills": [
+        "Communication",
+        "Teamwork",
+        "Problem Solving",
+        "Leadership",
+        "Time Management",
+        "Adaptability"
+    ],
+    "certifications": [],
+    "languages": [
+        "English",
+        "Spanish"
+    ],
+    "awards": [
+        "University Hackathon Finalist 2025"
+    ],
+    "activities": [
+        "Computer Science Student Association Member",
+        "University Cybersecurity Club Member",
+        "Volunteer Programming Tutor"
+    ]
+}

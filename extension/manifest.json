@@ -1,0 +1,38 @@
+
+{
+  "manifest_version": 3,
+  "name": "Job-Overnight",
+  "version": "0.1.0",
+  "description": "Prepare and autofill job applications for manual review and submission.",
+  "permissions": [
+    "activeTab",
+    "storage",
+    "debugger",
+    "scripting"
+  ],
+  "host_permissions": [
+    "http://localhost:8000/*",
+    "https://boards.greenhouse.io/*",
+    "https://job-boards.greenhouse.io/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Job-Overnight"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://boards.greenhouse.io/*",
+        "https://job-boards.greenhouse.io/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

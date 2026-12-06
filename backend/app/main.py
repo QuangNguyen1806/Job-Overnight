@@ -1,6 +1,49 @@
+import os
+
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import checkin_routes
+from app.routers.resume_routes import router as resume_router
+from app.routers.checkin_routes import router as checkin_router
 
-app = FastAPI(title="Job Overnight")
-app.include_router(checkin_routes.router)
+
+app = FastAPI(
+    title="Job-Overnight API",
+    version="0.1.0",
+)
+
+
+# CORS configuration
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        origin.strip()
+        for origin in os.getenv(
+            "CORS_ORIGINS",
+            "http://localhost:3000,http://localhost:5173",
+        ).split(",")
+        if origin.strip()
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+# Register API routers
+app.include_router(resume_router)
+app.include_router(checkin_router)
+
+
+# Enable autofill routes when configured
+if os.getenv("ENABLE_APPLICATION_ROUTES") == "1":
+    from app.routers.application_routes import (
+        router as application_router,
+    )
+
+    app.include_router(application_router)
+
+
+@app.get("/health")
+def health_check():
+    return {"status": "healthy"}

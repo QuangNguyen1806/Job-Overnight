@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import CheckIn, User
+from app.models import CheckIn, User, JobApplication
 
 logger = logging.getLogger(__name__)
 
@@ -113,3 +113,47 @@ class NotificationService:
 
     def sendStatusUpdate(self, user_id, application_id):
         pass
+
+    def scheduleAfterSubmission(self, user_id, application_id):
+
+        # Serialize submission-triggered scheduling for this user.
+        user = self.db.scalar(
+            select(User)
+            .where(User.user_id == user_id)
+            .with_for_update()
+        )
+
+        if user is None:
+            raise LookupError("User not found.")
+
+        application = self.db.scalar(
+            select(JobApplication).where(
+                JobApplication.application_id == application_id,
+                JobApplication.user_id == user_id
+            )
+        )
+
+        if application is None:
+            raise LookupError("Application not found.")
+
+        if application.submission_status != "submitted":
+            raise ValueError("Application has not been submitted.")
+
+        # Reuse an existing outstanding user-level check-in.
+        existing = self.db.scalar(
+            select(CheckIn)
+            .where(
+                CheckIn.user_id == user_id,
+                CheckIn.application_id.is_(None),
+                CheckIn.completion_status.in_(
+                    ["pending", "failed", "sent"]
+                )
+            )
+            .order_by(CheckIn.due_date)
+            .limit(1)
+        )
+
+        if existing is not None:
+            return existing
+
+        return self.scheduleCheckin(user_id)
