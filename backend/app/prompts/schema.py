@@ -417,3 +417,27 @@ class JobMatchResponse(BaseModel):
     strengths: list[str]
     skill_gaps: list[SkillGap]
     improvements: list[str]
+
+
+# ==================================================
+# RESUME TAILORING
+# ==================================================
+
+class TailoredResumeResponse(BaseModel):
+
+    tailored_resume: str = Field(
+        description="The tailored resume as plain text, one line per "
+                    "resume line. Every line must be copied verbatim "
+                    "from the original resume. Lines may be reordered "
+                    "or omitted, never reworded or invented."
+    )
+
+    highlighted_skills: list[str] = Field(
+        description="Required job skills that the original resume "
+                    "explicitly demonstrates."
+    )
+
+    highlighted_experience: list[str] = Field(
+        description="Original resume lines, copied verbatim, that are "
+                    "most relevant to the job."
+    )
