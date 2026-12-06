@@ -1,67 +1,73 @@
 import { Link } from 'react-router-dom'
-import Stamp from '../components/Stamp'
 import { useDesk } from '../state/DeskState'
 
 export default function Home() {
-  const { applications, jobs } = useDesk()
-  const waiting = applications.filter((item) => item.submissionStatus !== 'submitted')
-  const held = jobs.filter((job) => !job.autoApplyEligible)
+  const { resume, analysis, applications, checkIns } = useDesk()
+  const waiting = applications.filter(
+    (item) => item.status === 'pending_review' && item.submission_status === 'not_submitted',
+  )
+  const sent = checkIns.filter((item) => item.completion_status === 'sent')
 
   return (
-    <article className="sheet sheet-in">
-      <h1>Forms from last night</h1>
+    <article className="sheet">
+      <h1>What is waiting</h1>
       <p className="lede">
-        These were scored and filled while you were offline. Read each one and send it yourself. Nothing
-        goes out until you approve it.
+        The resume is stored first. A posting is compared against that resume. Autofill runs in the
+        browser extension, and you confirm the application only after you submit it yourself.
       </p>
 
-      {waiting.length === 0 ? (
-        <p className="notice">
-          Nothing is waiting. Open Jobs and choose Fill this application on a posting that clears your
-          minimum.
+      {!resume ? (
+        <p className="notice notice-hold">
+          No stored resume. <Link to="/profile">Add one</Link> before analysis or comparison.
         </p>
       ) : (
+        <p className="quiet">
+          Stored resume for {resume.name || 'this user'}.{' '}
+          {analysis ? `Last analysis score ${analysis.overall_score}.` : 'It has not been analyzed this session.'}
+        </p>
+      )}
+
+      <h2>Ready to confirm</h2>
+      {waiting.length === 0 ? (
+        <p className="notice">No application is awaiting confirmation.</p>
+      ) : (
         <ul className="queue">
-          {waiting.map((application) => {
-            const job = jobs.find((item) => item.id === application.jobId)
-            if (!job) return null
-            const openFields = application.fields.filter((field) => field.required && field.status !== 'valid')
-            return (
-              <li key={application.id}>
-                <Link to={`/applications/${application.id}`}>
-                  <span>
-                    <span className="row-title">{job.title}</span>
-                    <span className="quiet">{job.company}</span>
-                    {openFields.length > 0 ? (
-                      <span className="quiet">{openFields.length} fields still need you</span>
-                    ) : (
-                      <span className="quiet">Ready for you to approve</span>
-                    )}
+          {waiting.map((application) => (
+            <li key={application.application_id}>
+              <Link to={`/applications/${application.application_id}`}>
+                <span>
+                  <span className="row-title">{application.job_title}</span>
+                  <span className="quiet">{application.company_name}</span>
+                  <span className="quiet">
+                    {application.autofill_status.replaceAll('_', ' ')}
+                    {application.manual_review_count > 0
+                      ? `, ${application.manual_review_count} fields need you on the company form`
+                      : ''}
                   </span>
-                  <Stamp pass score={job.matchScore} />
-                </Link>
-              </li>
-            )
-          })}
+                </span>
+              </Link>
+            </li>
+          ))}
         </ul>
       )}
 
-      <h2>Held overnight</h2>
-      <p className="quiet">These missed your minimum match of 75. Auto-fill stays off.</p>
-      <ul className="queue">
-        {held.map((job) => (
-          <li key={job.id}>
-            <Link to={`/jobs/${job.id}`}>
-              <span>
-                <span className="row-title">{job.title}</span>
-                <span className="quiet">{job.company}</span>
-                <span className="quiet">{job.failedCriteria[0]}</span>
-              </span>
-              <Stamp pass={false} score={job.matchScore} />
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <h2>Check-in email sent</h2>
+      {sent.length === 0 ? (
+        <p className="notice">No sent check-in is waiting for a note. Feedback is refused until the email goes out.</p>
+      ) : (
+        <ul className="queue">
+          {sent.map((item) => (
+            <li key={item.check_in_id}>
+              <Link to="/check-ins">
+                <span>
+                  <span className="row-title">{item.due_label}</span>
+                  <span className="quiet">A note can be saved for this one.</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </article>
   )
 }

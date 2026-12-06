@@ -1,8 +1,13 @@
 # Job Overnight frontend
 
-React (Vite + TypeScript) desk for reviewing applications that were scored and filled overnight.
+React desk that follows the backend that is actually mounted.
 
-Session mock data only. Nothing calls the backend yet.
+- Stored resume: PDF checks match `POST /api/resume/profile` (PDF only, 5 MB, `%PDF-` header). Save and delete match the stored profile. Analyze uses the same score categories as resume analysis.
+- Compare: paste a posting, same result shape as `POST /api/resume/profile/compare`. No company score and no auto-apply gate, because those routes are not mounted.
+- Applications: tracked the way `/api/applications` tracks them. Confirm means you already submitted on the company site. A draft cannot be confirmed.
+- Check-ins: a note is accepted only when the check-in status is `sent`. Frequency must be 1 to 365 days.
+
+Session data only. The API is not called from this app yet.
 
 ## Run
 
@@ -10,11 +15,3 @@ Session mock data only. Nothing calls the backend yet.
 npm install
 npm run dev
 ```
-
-## Screens
-
-- `/` — forms waiting from last night, and jobs on hold
-- `/jobs` and `/jobs/:id` — match, resume, and company scores, skill gaps, tailored resume
-- `/applications` and `/applications/:id` — fill missing fields, approve, then send
-- `/profile` — the only facts auto-fill is allowed to use
-- `/check-ins` — schedule and a note about interviews or offers
