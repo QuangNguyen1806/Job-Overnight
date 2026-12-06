@@ -224,7 +224,7 @@ def upload_profile(
 
     except Exception as exc:
 
-        logger.error("Unable to extract or save resume.")
+        logger.exception("Unable to extract or save resume.")
 
         raise HTTPException(
             status_code=500,

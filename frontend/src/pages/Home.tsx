@@ -2,7 +2,14 @@ import { Link } from 'react-router-dom'
 import { useDesk } from '../state/DeskState'
 
 export default function Home() {
-  const { resume, analysis, applications, checkIns } = useDesk()
+  const {
+    resume,
+    analysis,
+    applications,
+    checkIns,
+    resumeBusy,
+    resumeError,
+  } = useDesk()
   const waiting = applications.filter(
     (item) => item.status === 'pending_review' && item.submission_status === 'not_submitted',
   )
@@ -16,14 +23,25 @@ export default function Home() {
         browser extension, and you confirm the application only after you submit it yourself.
       </p>
 
-      {!resume ? (
+      {resumeBusy ? (
+        <p className="quiet">Loading resume information...</p>
+      ) : resumeError ? (
         <p className="notice notice-hold">
-          No stored resume. <Link to="/profile">Add one</Link> before analysis or comparison.
+          {resumeError}
+        </p>
+      ) : !resume ? (
+        <p className="notice notice-hold">
+          No stored resume.{' '}
+          <Link to="/profile">Add one</Link>{' '}
+          before analysis or comparison.
         </p>
       ) : (
         <p className="quiet">
           Stored resume for {resume.name || 'this user'}.{' '}
-          {analysis ? `Last analysis score ${analysis.overall_score}.` : 'It has not been analyzed this session.'}
+
+          {analysis
+            ? `Last analysis score ${analysis.overall_score}.`
+            : 'It has not been analyzed this session.'}
         </p>
       )}
 

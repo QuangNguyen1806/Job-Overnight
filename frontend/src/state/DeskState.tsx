@@ -1,73 +1,47 @@
-import { createContext, useContext, useState, type ReactNode } from 'react'
 import {
-  analyzeStoredResume,
-  compareToPosting,
+  createContext,
+  useContext,
+  useState,
+  type ReactNode,
+} from 'react'
+
+import {
   confirmBlockReason,
   initialApplications,
   initialCheckIns,
-  initialResume,
   type Application,
   type CheckIn,
-  type JobComparison,
-  type ResumeAnalysis,
-  type ResumeProfile,
 } from '../data/mock'
 
-type DeskContextValue = {
-  resume: ResumeProfile | null
-  analysis: ResumeAnalysis | null
-  comparison: JobComparison | null
+import { useResume } from '../hooks/useResume'
+
+type DeskContextValue = ReturnType<typeof useResume> & {
   applications: Application[]
   checkIns: CheckIn[]
-  saveResume: (next: ResumeProfile) => void
-  deleteResume: () => void
-  analyze: () => string | null
-  compare: (jobListing: string) => string | null
+
   confirmSubmission: (applicationId: string) => string
+
   setFrequency: (days: number) => string | null
-  saveFeedback: (checkInId: string, feedback: string) => string | null
+
+  saveFeedback: (
+    checkInId: string,
+    feedback: string
+  ) => string | null
 }
 
 const DeskContext = createContext<DeskContextValue | null>(null)
 
 export function DeskProvider({ children }: { children: ReactNode }) {
-  const [resume, setResume] = useState<ResumeProfile | null>(initialResume)
-  const [analysis, setAnalysis] = useState<ResumeAnalysis | null>(null)
-  const [comparison, setComparison] = useState<JobComparison | null>(null)
+  const resumeState = useResume()
   const [applications, setApplications] = useState(initialApplications)
   const [checkIns, setCheckIns] = useState(initialCheckIns)
 
-  const value: DeskContextValue = {
-      resume,
-      analysis,
-      comparison,
-      applications,
-      checkIns,
-      saveResume: (next) => {
-        setResume(next)
-        setAnalysis(null)
-        setComparison(null)
-      },
-      deleteResume: () => {
-        setResume(null)
-        setAnalysis(null)
-        setComparison(null)
-      },
-      analyze: () => {
-        if (!resume) return 'No stored resume.'
-        setAnalysis(analyzeStoredResume(resume))
-        return null
-      },
-      compare: (jobListing) => {
-        if (!resume) {
-          setComparison(null)
-          return 'No stored resume.'
-        }
-        if (!jobListing.trim()) return 'Paste a job posting first.'
-        setComparison(compareToPosting(resume, jobListing))
-        return null
-      },
-      confirmSubmission: (applicationId) => {
+ const value: DeskContextValue = {
+  ...resumeState,
+  applications,
+  checkIns,
+
+  confirmSubmission: (applicationId) => {
         const application = applications.find((item) => item.application_id === applicationId)
         if (!application) return 'Application not found.'
         const blocked = confirmBlockReason(application)
