@@ -71,7 +71,66 @@ class DolLaborProvider:
         }
 
 
+
 def labor_provider_from_env():
-    """The DOL provider when DOL_API_KEY is set, otherwise None (labor check skipped)."""
-    key = os.getenv("DOL_API_KEY")
-    return DolLaborProvider(key) if key else None
+    from pathlib import Path
+
+    provider = os.getenv(
+        "LABOR_PROVIDER", "api"
+    ).strip().lower()
+
+    if provider == "local":
+
+        from app.services.local_labor_compliance_provider import (
+            LocalLaborComplianceProvider
+        )
+
+        backend_dir = Path(__file__).resolve().parents[2]
+
+        db_path = Path(
+            os.getenv(
+                "LABOR_DB_PATH",
+                str(
+                    backend_dir
+                    / "data"
+                    / "labor"
+                    / "labor.db"
+                )
+            )
+        ).expanduser()
+
+        alias_path = Path(
+            os.getenv(
+                "LABOR_ALIAS_PATH",
+                str(
+                    backend_dir
+                    / "data"
+                    / "company_aliases.json"
+                )
+            )
+        ).expanduser()
+
+        aliases = {}
+
+        if alias_path.is_file():
+            with alias_path.open(encoding="utf-8") as file:
+                aliases = json.load(file)
+
+        lookback_years = int(
+            os.getenv("LABOR_LOOKBACK_YEARS", "5")
+        )
+
+        return LocalLaborComplianceProvider(
+            db_path=db_path,
+            lookback_years=lookback_years,
+            aliases=aliases
+        )
+
+    if provider == "api":
+        key = os.getenv("DOL_API_KEY")
+        return DolLaborProvider(key) if key else None
+
+    raise ValueError(
+        f"Unsupported labor provider: {provider}"
+    )
+

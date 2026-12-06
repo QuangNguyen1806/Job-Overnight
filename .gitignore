@@ -14,3 +14,9 @@ __pycache__/
 
 # Node dependencies
 node_modules/
+
+# Generated labor compliance database
+/backend/data/labor/labor.db
+/backend/data/labor/labor.db-wal
+/backend/data/labor/labor.db-shm
+/backend/data/labor/raw/

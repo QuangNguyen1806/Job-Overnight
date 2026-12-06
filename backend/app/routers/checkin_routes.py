@@ -3,6 +3,7 @@ from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -115,3 +116,25 @@ def submit_checkin_feedback(
         raise HTTPException(404, str(error))
     except ValueError as error:
         raise HTTPException(409, str(error))
+
+@router.get(
+    "/users/{user_id}/checkins",
+    response_model=list[CheckInOut]
+)
+def get_checkins(
+    user_id: uuid.UUID,
+    service: NotificationService = Depends(get_service),
+    authenticated_user_id: uuid.UUID = Depends(current_user_id)
+):
+    require_owner(user_id, authenticated_user_id)
+
+    if service.db.get(User, user_id) is None:
+        raise HTTPException(404, "user not found")
+
+    checkins = service.db.scalars(
+        select(CheckIn)
+        .where(CheckIn.user_id == user_id)
+        .order_by(CheckIn.due_date.desc())
+    ).all()
+
+    return list(checkins)

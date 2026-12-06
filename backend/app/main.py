@@ -8,7 +8,8 @@ from app.routers.checkin_routes import router as checkin_router
 from app.routers.company_routes import router as company_router
 from app.routers.evaluation_routes import router as evaluation_router
 from app.routers.auth_routes import router as auth_router
-
+from app.routers.criteria_routes import router as criteria_router
+from app.routers.job_routes import router as job_router
 
 app = FastAPI(
     title="Job-Overnight API",
@@ -39,7 +40,8 @@ app.include_router(resume_router)
 app.include_router(checkin_router)
 app.include_router(company_router)
 app.include_router(evaluation_router)
-
+app.include_router(criteria_router)
+app.include_router(job_router)
 
 # Enable autofill routes when configured
 if os.getenv("ENABLE_APPLICATION_ROUTES") == "1":

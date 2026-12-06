@@ -43,6 +43,15 @@ class JobApplication(Base):
     submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     last_error: Mapped[str | None]
 
+    manual_autofill_approved_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True
+    )
+
+    manual_autofill_review_hash: Mapped[str | None] = mapped_column(
+        nullable=True
+    )
+
     user = relationship("User", back_populates="applications")
     listing = relationship("JobListing")
     fields = relationship("ApplicationField", back_populates="application", cascade="all, delete-orphan", passive_deletes=True)

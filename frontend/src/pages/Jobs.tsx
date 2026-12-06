@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useDesk } from '../state/DeskState'
+import JobEvaluationForm from '../components/JobEvaluationForm'
 
 export default function Jobs() {
   const {
@@ -147,6 +148,9 @@ export default function Jobs() {
           ) : null}
         </section>
       ) : null}
+
+      <JobEvaluationForm />
+
     </article>
   )
 }

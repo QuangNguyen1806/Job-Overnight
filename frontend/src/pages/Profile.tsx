@@ -4,9 +4,9 @@ import {
   type FormEvent,
 } from 'react'
 
-import { checkPdf } from '../data/mock'
+import { checkPdf } from '../utils/checkPdf'
 import { useDesk } from '../state/DeskState'
-
+import MatchCriteriaForm from '../components/MatchCriteriaForm'
 import type {
   ResumeProfile,
   Experience,
@@ -618,6 +618,9 @@ export default function Profile() {
           ))}
         </section>
       )}
+
+      <MatchCriteriaForm />
+
     </article>
   )
 }

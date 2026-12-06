@@ -53,7 +53,15 @@ export default function App() {
                 element={<ApplicationReview />}
               />
               <Route path="profile" element={<Profile />} />
-              <Route path="check-ins" element={<CheckIns />} />
+              <Route
+                path="check-ins"
+                element={<CheckIns />}
+              />
+
+              <Route
+                path="check-ins/:checkInId"
+                element={<CheckIns />}
+              />
             </Route>
           </Route>
 

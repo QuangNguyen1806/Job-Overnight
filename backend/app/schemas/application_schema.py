@@ -108,6 +108,16 @@ class PrepareApplicationRequest(ExtensionRequest):
     listing_id: UUID
 
 
+class ManualAutofillApprovalRequest(ExtensionRequest):
+    listing_id: UUID
+
+    acknowledged: Literal[True]
+
+    reviewed_evaluation: dict[str, Any]
+
+    reviewed_labor: dict[str, Any] | None = None
+
+
 class PreparedApplicationOut(ApplicationStatusOut):
     application_url: str
 
