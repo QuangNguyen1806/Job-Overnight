@@ -31,9 +31,12 @@ class MatchEvaluationService:
         if criteria.minimum_salary is not None:
             if job_listing.salary is None: unknown.append('salary')
             elif job_listing.salary<criteria.minimum_salary: failed.append('salary')
-        labor=company.get('labor') or {}
-        if labor.get('compliant') is False: failed.append('labor compliance')
-        elif labor.get('compliant') is not True: unknown.append('labor compliance')
+        # labor is None only when no labor provider is configured: the check is skipped, not unknown.
+        labor=company.get('labor')
+        if labor is not None:
+            compliant=labor.get('compliant') if isinstance(labor,dict) else None
+            if compliant is False: failed.append('labor compliance')
+            elif compliant is not True: unknown.append('labor compliance')
         evidence={'state':getattr(job_listing.company,'state',None),'salary':job_listing.salary}
         for condition in criteria.mandatory_requirements or []:
             if not isinstance(condition,dict) or 'field' not in condition or 'equals' not in condition: unknown.append(str(condition)); continue
@@ -43,5 +46,5 @@ class MatchEvaluationService:
         score=round(.8*resume+.2*cs) if resume is not None and cs is not None else None
         result=dict(match_score=score,resume_score=resume,company_score=cs,failed_criteria=failed,unknown_criteria=unknown)
         result['auto_apply_eligible']=self.checkThreshold(result,criteria)
-        result['explanation']=f'Resume: {resume}; company: {cs}; failed: {failed}; unknown: {unknown}. '+('Manual application only.' if result['auto_apply_eligible'] is False else 'Review required.' if result['auto_apply_eligible'] is None else 'Eligible for review, not submission.')
+        result['explanation']=f'Resume: {resume}; company: {cs}; failed: {failed}; unknown: {unknown}. '+('Labor check skipped: no labor provider configured. ' if labor is None else '')+('Manual application only.' if result['auto_apply_eligible'] is False else 'Review required.' if result['auto_apply_eligible'] is None else 'Eligible for review, not submission.')
         return self.generateResults(result)
