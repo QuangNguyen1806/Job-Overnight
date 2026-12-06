@@ -2,9 +2,9 @@ import { NavLink, Outlet } from 'react-router-dom'
 
 const links = [
   { to: '/', label: 'Review', end: true },
-  { to: '/jobs', label: 'Jobs' },
+  { to: '/profile', label: 'Resume' },
+  { to: '/jobs', label: 'Compare' },
   { to: '/applications', label: 'Applications' },
-  { to: '/profile', label: 'Profile' },
   { to: '/check-ins', label: 'Check-ins' },
 ]
 
@@ -16,7 +16,7 @@ export default function Layout() {
           <NavLink to="/" className="brand">
             Job Overnight
           </NavLink>
-          <p className="rail-note">Filled overnight. You approve the send.</p>
+          <p className="rail-note">You submit on the company site. Then confirm it here.</p>
         </div>
         <nav>
           {links.map((link) => (

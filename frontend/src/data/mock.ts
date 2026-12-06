@@ -1,278 +1,371 @@
-export type Profile = {
+export type ResumeProfile = {
   name: string
   email: string
-  resumeText: string
-  skills: string[]
-  education: string
-  workExperience: string
-  minimumSalary: number
-  workArrangement: 'Remote' | 'Hybrid' | 'On-site'
-  minimumMatchScore: number
-  workplaceNotes: string
-}
-
-export type LearningResource = {
-  skill: string
-  title: string
-  url: string
-}
-
-export type Job = {
-  id: string
-  title: string
-  company: string
-  industry: string
+  phone: string
   location: string
-  state: string
-  salary: number | null
-  requiredSkills: string[]
-  description: string
-  matchScore: number
-  resumeScore: number
-  companyScore: number | null
-  companySummary: string
-  strengths: string[]
-  concerns: string[]
-  failedCriteria: string[]
-  autoApplyEligible: boolean
-  matchedSkills: string[]
-  missingSkills: string[]
-  learning: LearningResource[]
-  tailoredResume: string
+  professional_summary: string
+  technical_skills: string[]
+  soft_skills: string[]
+  experience: { company: string; position: string; responsibilities: string }[]
+  education: { institution: string; degree_title: string; field_of_study: string }[]
 }
 
-export type FieldStatus = 'valid' | 'manual_entry_required' | 'pending'
+export type Weakness = {
+  section: string
+  issue: string
+  severity: 'low' | 'medium' | 'high'
+  recommendation: string
+}
+
+export type ResumeAnalysis = {
+  overall_score: number
+  summary: string
+  category_scores: {
+    completeness: number
+    clarity: number
+    experience_quality: number
+    skills_presentation: number
+    achievements: number
+  }
+  strengths: string[]
+  weaknesses: Weakness[]
+  missing_information: string[]
+  improvements: string[]
+}
+
+export type RequirementMatch = {
+  requirement: string
+  category: 'technical_skill' | 'experience' | 'other'
+  importance: 'required' | 'preferred'
+  status: 'matched' | 'partially_matched' | 'not_demonstrated'
+  evidence: string | null
+  explanation: string
+}
+
+export type SkillGap = {
+  skill: string
+  priority: 'high' | 'medium' | 'low'
+  gap_type: 'not_demonstrated' | 'insufficient_evidence'
+  explanation: string
+  recommendation: string
+}
+
+export type JobComparison = {
+  overall_score: number
+  required_score: number
+  preferred_score: number | null
+  summary: string
+  strengths: string[]
+  matched_requirements: RequirementMatch[]
+  partially_matched_requirements: RequirementMatch[]
+  missing_requirements: RequirementMatch[]
+  unassessed_requirements: RequirementMatch[]
+  skill_gaps: SkillGap[]
+  improvements: string[]
+}
+
+export type AppStatus = 'draft' | 'pending_review' | 'approved' | 'discarded'
+export type AutofillStatus =
+  | 'not_started'
+  | 'form_detected'
+  | 'data_retrieved'
+  | 'mapping_fields'
+  | 'populating_form'
+  | 'review_required'
+  | 'ready_for_review'
+  | 'completed'
+  | 'error'
+export type SubmissionStatus = 'not_submitted' | 'submitted' | 'failed'
 
 export type ApplicationField = {
-  key: string
-  label: string
+  field_name: string
+  required_field: boolean
   value: string
-  required: boolean
-  status: FieldStatus
-  reason?: string
+  validation_status: 'pending' | 'valid' | 'invalid' | 'manual_entry_required'
+  review_reason: string | null
 }
 
 export type Application = {
-  id: string
-  jobId: string
-  status: 'draft' | 'pending_review' | 'approved' | 'discarded'
-  autofillStatus: 'ready_for_review' | 'completed' | 'error'
-  submissionStatus: 'not_submitted' | 'submitted' | 'failed'
+  application_id: string
+  listing_id: string
+  job_title: string
+  company_name: string | null
+  location: string | null
+  application_url: string | null
+  status: AppStatus
+  autofill_status: AutofillStatus
+  submission_status: SubmissionStatus
+  created_at: string
+  updated_at: string
+  submitted_at: string | null
+  last_error: string | null
+  resume_uploaded: boolean | null
+  total_fields: number
+  populated_fields: number
+  verified_fields: number
+  manual_review_count: number
+  message: string | null
   fields: ApplicationField[]
-  lastError?: string
 }
+
+export type CheckInStatus = 'pending' | 'sent' | 'completed' | 'failed'
 
 export type CheckIn = {
-  id: string
-  dueLabel: string
-  status: 'pending' | 'sent' | 'completed' | 'failed'
-  frequencyInDays: number
-  feedback: string
-  about: string
+  check_in_id: string
+  due_label: string
+  completion_status: CheckInStatus
+  frequency_in_days: number
+  user_feedback: string | null
+  application_id: string | null
 }
 
-export const initialProfile: Profile = {
+export const initialResume: ResumeProfile = {
   name: 'Alex Rivera',
   email: 'alex.rivera@example.com',
-  resumeText:
-    'I build internal tools for operations teams. Three years with React and Python, mostly forms, queues, and the boring screens people use all day. I want a role that pays at least what I make now and does not treat night and weekend coverage as a personality.',
-  skills: ['TypeScript', 'React', 'Python', 'SQL', 'REST APIs'],
-  education: 'B.S. Computer Science, City College of New York, 2022',
-  workExperience: 'Product engineer, Lumen Desk (2023–now). Support tools for a night dispatch team.',
-  minimumSalary: 95000,
-  workArrangement: 'Hybrid',
-  minimumMatchScore: 75,
-  workplaceNotes: 'Predictable hours. No unpaid on-call. A manager who has done the job.',
+  phone: '347-555-0148',
+  location: 'New York, NY',
+  professional_summary:
+    'I build internal tools for operations teams. Three years with React and Python, mostly forms, queues, and the screens people use all day.',
+  technical_skills: ['TypeScript', 'React', 'Python', 'SQL'],
+  soft_skills: ['Writing for operators'],
+  experience: [
+    {
+      company: 'Lumen Desk',
+      position: 'Product engineer',
+      responsibilities: 'Shipped the night-dispatch queue and the late-trip report.',
+    },
+  ],
+  education: [
+    {
+      institution: 'City College of New York',
+      degree_title: "Bachelor's Degree",
+      field_of_study: 'Computer Science',
+    },
+  ],
 }
 
-export const jobs: Job[] = [
-  {
-    id: 'harborline',
-    title: 'Product engineer, rider tools',
-    company: 'Harborline Transit',
-    industry: 'Public transit software',
-    location: 'Portland, OR',
-    state: 'OR',
-    salary: 118000,
-    requiredSkills: ['TypeScript', 'React', 'SQL', 'Testing'],
-    description:
-      'Harborline builds the screens dispatchers use when a bus is late. This role owns the rider-alert editor: a form-heavy app used on the night desk. You will sit with dispatchers once a month and ship what they circled in pen.',
-    matchScore: 91,
-    resumeScore: 86,
-    companyScore: 82,
-    companySummary:
-      'Dispatchers describe a quiet office, posted schedules, and a union contract that keeps on-call paid. Salary postings match the floor you set.',
-    strengths: ['Posted schedules', 'Paid on-call', 'People who use the software sit nearby'],
-    concerns: ['Hiring is slow. Two reviewers mentioned a six-week loop.'],
-    failedCriteria: [],
-    autoApplyEligible: true,
-    matchedSkills: ['TypeScript', 'React', 'SQL'],
-    missingSkills: ['Testing'],
-    learning: [
-      {
-        skill: 'Testing',
-        title: 'Testing Library: queries that resemble the screen',
-        url: 'https://testing-library.com/docs/queries/about/',
-      },
-    ],
-    tailoredResume:
-      'Lead with the Lumen Desk night-dispatch tools. Name the form queues, the SQL you wrote for late-trip reports, and the React screens operators stopped reprinting. Leave the side projects off the first page. Add a line that you are learning component tests and have not shipped a suite yet.',
-  },
-  {
-    id: 'paper-route',
-    title: 'Full-stack engineer',
-    company: 'Paper Route Health',
-    industry: 'Clinic operations',
-    location: 'Remote',
-    state: 'NY',
-    salary: 104000,
-    requiredSkills: ['React', 'Python', 'SQL', 'REST APIs'],
-    description:
-      'Paper Route replaces the clipboard at small clinics. The job is intake forms, insurance fields, and a queue of charts that did not save. Remote, with one afternoon a week on a call with clinic managers.',
-    matchScore: 84,
-    resumeScore: 80,
-    companyScore: 77,
-    companySummary:
-      'Reviews mention respectful hours and a written on-call rotation. A few people wanted clearer promotion levels. Pay in the posting clears your floor.',
-    strengths: ['Written on-call rotation', 'Remote without a camera-on rule'],
-    concerns: ['Promotion criteria are informal.'],
-    failedCriteria: [],
-    autoApplyEligible: true,
-    matchedSkills: ['React', 'Python', 'SQL', 'REST APIs'],
-    missingSkills: [],
-    learning: [],
-    tailoredResume:
-      'Open with intake-style forms you already ship. Mention Python services and REST in the same paragraph as the React screens, because the posting asks for both. No skill gaps to apologize for. Do not invent clinic experience.',
-  },
-  {
-    id: 'kettle',
-    title: 'Software engineer',
-    company: 'Kettle & Coil',
-    industry: 'Commercial kitchens',
-    location: 'Chicago, IL',
-    state: 'IL',
-    salary: 72000,
-    requiredSkills: ['React', 'Python'],
-    description:
-      'Kettle & Coil sells ovens to restaurants and wants a small app for warranty claims. The posting lists a salary under your floor and says "startup hours."',
-    matchScore: 61,
-    resumeScore: 74,
-    companyScore: 48,
-    companySummary:
-      'Reviewers describe long weeks around trade shows and a salary band that has not moved in two years. The posting itself is under your minimum.',
-    strengths: ['Small team. You would talk to customers.'],
-    concerns: ['Salary under your floor', 'Reviewers flag unpaid weekend coverage'],
-    failedCriteria: ['Salary is below your minimum of $95,000', 'Workplace notes conflict with unpaid weekend coverage'],
-    autoApplyEligible: false,
-    matchedSkills: ['React', 'Python'],
-    missingSkills: [],
-    learning: [],
-    tailoredResume:
-      'Not prepared. This posting does not clear your salary floor, so a tailored resume would only help you apply to a job you already ruled out.',
-  },
-  {
-    id: 'sable',
-    title: 'Platform engineer',
-    company: 'Sable Freight',
-    industry: 'Freight',
-    location: 'Newark, NJ',
-    state: 'NJ',
-    salary: 130000,
-    requiredSkills: ['Go', 'Kubernetes', 'Terraform'],
-    description:
-      'Sable runs a night yard in Newark. The platform role keeps the gate scanners and the Kubernetes cluster that feeds them. The posting is specific about Go and Terraform.',
-    matchScore: 44,
-    resumeScore: 38,
-    companyScore: null,
-    companySummary:
-      'Insufficient data. Public reviews do not cover this team, so there is no company score. Labor notes for New Jersey are available and do not conflict with the posted wage.',
-    strengths: [],
-    concerns: ['Not enough employee reviews to score the workplace.'],
-    failedCriteria: ['Missing required skills: Go, Kubernetes, Terraform'],
-    autoApplyEligible: false,
-    matchedSkills: [],
-    missingSkills: ['Go', 'Kubernetes', 'Terraform'],
-    learning: [
-      {
-        skill: 'Go',
-        title: 'A Tour of Go',
-        url: 'https://go.dev/tour/',
-      },
-      {
-        skill: 'Kubernetes',
-        title: 'Kubernetes documentation: concepts',
-        url: 'https://kubernetes.io/docs/concepts/',
-      },
-    ],
-    tailoredResume:
-      'Do not tailor this yet. The posting requires Go, Kubernetes, and Terraform, and none of those are on your profile. Adding them would invent experience.',
-  },
-]
+const WEIGHTS = {
+  completeness: 0.15,
+  clarity: 0.2,
+  experience_quality: 0.25,
+  skills_presentation: 0.2,
+  achievements: 0.2,
+}
+
+export function analyzeStoredResume(resume: ResumeProfile): ResumeAnalysis {
+  const missing: string[] = []
+  if (!resume.phone.trim()) missing.push('Phone number')
+  if (!resume.professional_summary.trim()) missing.push('Professional summary')
+  if (resume.experience.length === 0) missing.push('Work experience')
+  if (resume.technical_skills.length === 0) missing.push('Technical skills')
+
+  const completeness = Math.max(0, 100 - missing.length * 20)
+  const clarity = resume.professional_summary.trim().length >= 80 ? 78 : 46
+  const experience_quality = resume.experience.some((item) => item.responsibilities.trim().length > 20) ? 74 : 40
+  const skills_presentation = Math.min(100, 40 + resume.technical_skills.length * 12)
+  const achievements = resume.experience.some((item) => /\d/.test(item.responsibilities)) ? 70 : 35
+  const category_scores = { completeness, clarity, experience_quality, skills_presentation, achievements }
+  const overall_score = Math.round(
+    category_scores.completeness * WEIGHTS.completeness +
+      category_scores.clarity * WEIGHTS.clarity +
+      category_scores.experience_quality * WEIGHTS.experience_quality +
+      category_scores.skills_presentation * WEIGHTS.skills_presentation +
+      category_scores.achievements * WEIGHTS.achievements,
+  )
+
+  const weaknesses: Weakness[] = []
+  if (achievements < 60) {
+    weaknesses.push({
+      section: 'experience',
+      issue: 'Responsibilities do not include a measurable result.',
+      severity: 'medium',
+      recommendation: 'Add a number that is already true. Do not invent one.',
+    })
+  }
+  if (missing.includes('Phone number')) {
+    weaknesses.push({
+      section: 'contact',
+      issue: 'Phone is empty.',
+      severity: 'high',
+      recommendation: 'Add the phone number from the original resume.',
+    })
+  }
+
+  return {
+    overall_score,
+    summary: missing.length
+      ? `The stored resume is missing ${missing.join(', ')}.`
+      : 'The stored resume has contact details, a summary, experience, and technical skills.',
+    category_scores,
+    strengths: resume.technical_skills.slice(0, 3).map((skill) => `${skill} is listed on the resume.`),
+    weaknesses,
+    missing_information: missing,
+    improvements: weaknesses.map((item) => item.recommendation),
+  }
+}
+
+const KNOWN_SKILLS = ['TypeScript', 'React', 'Python', 'SQL', 'Go', 'Kubernetes', 'Terraform', 'Docker', 'Java', 'AWS']
+
+export function compareToPosting(resume: ResumeProfile, jobListing: string): JobComparison {
+  const text = jobListing.toLowerCase()
+  const owned = new Set(resume.technical_skills.map((skill) => skill.toLowerCase()))
+  const mentioned = KNOWN_SKILLS.filter((skill) => text.includes(skill.toLowerCase()))
+  const matched_requirements: RequirementMatch[] = []
+  const missing_requirements: RequirementMatch[] = []
+  const skill_gaps: SkillGap[] = []
+
+  for (const skill of mentioned) {
+    if (owned.has(skill.toLowerCase())) {
+      matched_requirements.push({
+        requirement: skill,
+        category: 'technical_skill',
+        importance: 'required',
+        status: 'matched',
+        evidence: `${skill} is on the stored resume.`,
+        explanation: 'The posting names this skill and the resume lists it.',
+      })
+    } else {
+      missing_requirements.push({
+        requirement: skill,
+        category: 'technical_skill',
+        importance: 'required',
+        status: 'not_demonstrated',
+        evidence: null,
+        explanation: 'The posting names this skill and the stored resume does not.',
+      })
+      skill_gaps.push({
+        skill,
+        priority: 'high',
+        gap_type: 'not_demonstrated',
+        explanation: `${skill} is written in the posting and absent from the resume.`,
+        recommendation: `Add ${skill} only if the original resume already shows it.`,
+      })
+    }
+  }
+
+  const requiredTotal = matched_requirements.length + missing_requirements.length
+  const required_score = requiredTotal === 0 ? 0 : Math.round((100 * matched_requirements.length) / requiredTotal)
+
+  return {
+    overall_score: required_score,
+    required_score,
+    preferred_score: null,
+    summary: requiredTotal
+      ? `${matched_requirements.length} of ${requiredTotal} named skills are on the stored resume.`
+      : 'No recognized skill names were found in the posting.',
+    strengths: matched_requirements.map((item) => item.requirement),
+    matched_requirements,
+    partially_matched_requirements: [],
+    missing_requirements,
+    unassessed_requirements: [],
+    skill_gaps,
+    improvements: skill_gaps.map((gap) => gap.recommendation),
+  }
+}
+
+export function checkPdf(file: File): Promise<string | null> {
+  if (!file.name.toLowerCase().endsWith('.pdf')) return Promise.resolve('Only PDF files are supported.')
+  if (file.size > 5 * 1024 * 1024) return Promise.resolve('File exceeds the 5 MB limit.')
+  return file.slice(0, 5).arrayBuffer().then((buffer) => {
+    const header = new TextDecoder().decode(buffer)
+    return header.startsWith('%PDF-') ? null : 'Invalid PDF file.'
+  })
+}
 
 export const initialApplications: Application[] = [
   {
-    id: 'app-harborline',
-    jobId: 'harborline',
+    application_id: 'app-harborline',
+    listing_id: 'listing-harborline',
+    job_title: 'Product engineer, rider tools',
+    company_name: 'Harborline Transit',
+    location: 'Portland, OR',
+    application_url: 'https://boards.greenhouse.io/harborline/jobs/441',
     status: 'pending_review',
-    autofillStatus: 'ready_for_review',
-    submissionStatus: 'not_submitted',
+    autofill_status: 'review_required',
+    submission_status: 'not_submitted',
+    created_at: 'Dec 5, 9:10 pm',
+    updated_at: 'Dec 5, 9:14 pm',
+    submitted_at: null,
+    last_error: null,
+    resume_uploaded: true,
+    total_fields: 5,
+    populated_fields: 3,
+    verified_fields: 3,
+    manual_review_count: 2,
+    message: 'Autofill results saved. Review and submit the application manually.',
     fields: [
-      { key: 'name', label: 'Full name', value: 'Alex Rivera', required: true, status: 'valid' },
-      { key: 'email', label: 'Email', value: 'alex.rivera@example.com', required: true, status: 'valid' },
-      { key: 'phone', label: 'Phone', value: '', required: true, status: 'manual_entry_required', reason: 'No phone number is saved on your profile.' },
-      { key: 'work_auth', label: 'Work authorization', value: '', required: true, status: 'manual_entry_required', reason: 'This question is not on your profile.' },
-      { key: 'years', label: 'Years of experience', value: '3', required: true, status: 'valid' },
-      { key: 'portfolio', label: 'Portfolio URL', value: '', required: false, status: 'pending', reason: 'Optional. Left blank because your profile has no URL.' },
+      { field_name: 'Full name', required_field: true, value: 'Alex Rivera', validation_status: 'valid', review_reason: null },
+      { field_name: 'Email', required_field: true, value: 'alex.rivera@example.com', validation_status: 'valid', review_reason: null },
+      { field_name: 'Phone', required_field: true, value: '347-555-0148', validation_status: 'valid', review_reason: null },
+      {
+        field_name: 'Work authorization',
+        required_field: true,
+        value: '',
+        validation_status: 'manual_entry_required',
+        review_reason: 'This question is not on the stored resume.',
+      },
+      {
+        field_name: 'Portfolio URL',
+        required_field: false,
+        value: '',
+        validation_status: 'pending',
+        review_reason: 'Optional. Left blank because the resume has no portfolio URL.',
+      },
     ],
+  },
+  {
+    application_id: 'app-paper',
+    listing_id: 'listing-paper',
+    job_title: 'Full-stack engineer',
+    company_name: 'Paper Route Health',
+    location: 'Remote',
+    application_url: 'https://boards.greenhouse.io/paperroute/jobs/88',
+    status: 'draft',
+    autofill_status: 'not_started',
+    submission_status: 'not_submitted',
+    created_at: 'Dec 4, 4:00 pm',
+    updated_at: 'Dec 4, 4:00 pm',
+    submitted_at: null,
+    last_error: null,
+    resume_uploaded: null,
+    total_fields: 0,
+    populated_fields: 0,
+    verified_fields: 0,
+    manual_review_count: 0,
+    message: 'Application prepared. Open the application website to begin autofill.',
+    fields: [],
   },
 ]
 
 export const initialCheckIns: CheckIn[] = [
   {
-    id: 'check-1',
-    dueLabel: 'Due this morning',
-    status: 'pending',
-    frequencyInDays: 14,
-    feedback: '',
-    about: 'Have you had an interview or an offer since the last note?',
+    check_in_id: 'check-sent',
+    due_label: 'Sent this morning',
+    completion_status: 'sent',
+    frequency_in_days: 14,
+    user_feedback: null,
+    application_id: null,
   },
   {
-    id: 'check-0',
-    dueLabel: 'Nov 21',
-    status: 'completed',
-    frequencyInDays: 14,
-    feedback: 'One phone screen at Harborline. No offer yet. The queue is the right kind of job.',
-    about: 'Have you had an interview or an offer since the last note?',
+    check_in_id: 'check-done',
+    due_label: 'Nov 21',
+    completion_status: 'completed',
+    frequency_in_days: 14,
+    user_feedback: 'One phone screen at Harborline. No offer yet.',
+    application_id: null,
   },
 ]
 
-export function fieldsFromProfile(profile: Profile): ApplicationField[] {
-  return [
-    { key: 'name', label: 'Full name', value: profile.name, required: true, status: 'valid' },
-    { key: 'email', label: 'Email', value: profile.email, required: true, status: 'valid' },
-    {
-      key: 'phone',
-      label: 'Phone',
-      value: '',
-      required: true,
-      status: 'manual_entry_required',
-      reason: 'No phone number is saved on your profile.',
-    },
-    {
-      key: 'work_auth',
-      label: 'Work authorization',
-      value: '',
-      required: true,
-      status: 'manual_entry_required',
-      reason: 'This question is not on your profile.',
-    },
-    { key: 'years', label: 'Years of experience', value: '3', required: true, status: 'valid' },
-    {
-      key: 'salary',
-      label: 'Salary expectation',
-      value: String(profile.minimumSalary),
-      required: false,
-      status: 'valid',
-    },
-  ]
+export function confirmBlockReason(application: Application): string | null {
+  if (application.submission_status === 'submitted') return 'Submission was already confirmed.'
+  if (
+    (application.status !== 'pending_review' && application.status !== 'approved') ||
+    application.submission_status !== 'not_submitted'
+  ) {
+    return 'Application is not awaiting submission.'
+  }
+  if (!['review_required', 'ready_for_review', 'completed'].includes(application.autofill_status)) {
+    return 'Autofill review has not been completed.'
+  }
+  return null
 }
