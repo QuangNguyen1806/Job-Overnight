@@ -1,0 +1,26 @@
+[
+  {
+    "pattern": "legally authorized to work",
+    "answer": "I am authorized to work in the United States for any employer",
+    "note": "TEST DATA. Replace with the user's own confirmed answer.",
+    "confirmed_at": "2026-12-01"
+  },
+  {
+    "pattern": "citizenship status",
+    "answer": "(f) Other (please explain)",
+    "note": "TEST DATA",
+    "confirmed_at": "2026-12-01"
+  },
+  {
+    "pattern": "other please explain",
+    "answer": "F-1 OPT",
+    "note": "TEST DATA. Free-text follow-up to the citizenship question.",
+    "confirmed_at": "2026-12-01"
+  },
+  {
+    "pattern": "employment history",
+    "answer": "I have never worked for SpaceX, SpaceXAI/SI, xAI, X, or Twitter",
+    "note": "TEST DATA. Employer-specific: only valid for SpaceX applications.",
+    "confirmed_at": "2026-12-01"
+  }
+]

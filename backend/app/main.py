@@ -7,6 +7,8 @@ from app.routers.resume_routes import router as resume_router
 from app.routers.checkin_routes import router as checkin_router
 from app.routers.company_routes import router as company_router
 from app.routers.evaluation_routes import router as evaluation_router
+from app.routers.auth_routes import router as auth_router
+
 
 app = FastAPI(
     title="Job-Overnight API",
@@ -32,6 +34,7 @@ app.add_middleware(
 
 
 # Register API routers
+app.include_router(auth_router)
 app.include_router(resume_router)
 app.include_router(checkin_router)
 app.include_router(company_router)

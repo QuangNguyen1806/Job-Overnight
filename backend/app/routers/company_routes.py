@@ -5,6 +5,10 @@ from app.database import get_db
 from app.services.company_evaluation_service import CompanyEvaluationService
 from app.services.labor_compliance_provider import labor_provider_from_env
 from app.models import UserProfile, MatchCriteria, JobListing
+from app.routers.integration_auth import (
+    current_user_id,
+    require_owner
+)
 
 def load_context(db,user_id,listing_id,require_criteria=True):
     profile=db.scalar(select(UserProfile).where(UserProfile.user_id==user_id))
@@ -16,8 +20,25 @@ def load_context(db,user_id,listing_id,require_criteria=True):
 router=APIRouter(tags=['companies'])
 company_service=CompanyEvaluationService(labor_provider=labor_provider_from_env())
 
+
 @router.get('/users/{user_id}/listings/{listing_id}/company-evaluation')
-def evaluate_company(user_id:uuid.UUID,listing_id:uuid.UUID,db=Depends(get_db)):
-    _,listing,criteria=load_context(db,user_id,listing_id)
-    if listing.company is None: raise HTTPException(404,'Company not found')
-    return company_service.evaluateCompany(listing.company,criteria.work_preference or {})
+def evaluate_company(
+    user_id: uuid.UUID,
+    listing_id: uuid.UUID,
+    db=Depends(get_db),
+    authenticated_user_id: uuid.UUID = Depends(current_user_id)
+):
+    require_owner(user_id, authenticated_user_id)
+
+    _, listing, criteria = load_context(
+        db, user_id, listing_id
+    )
+
+    if listing.company is None:
+        raise HTTPException(404, 'Company not found')
+
+    return company_service.evaluateCompany(
+        listing.company,
+        criteria.work_preference or {}
+    )
+

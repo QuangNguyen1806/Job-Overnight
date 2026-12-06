@@ -7,12 +7,18 @@ from fastapi.testclient import TestClient
 from app.database import get_db
 from app.main import app
 from app.services.notification_service import NotificationService
-
+from app.routers.integration_auth import current_user_id
 
 @pytest.fixture
-def client(db):
+def client(db, user):
     app.dependency_overrides[get_db] = lambda: db
+
+    app.dependency_overrides[current_user_id] = (
+        lambda: user.user_id
+    )
+
     yield TestClient(app)
+
     app.dependency_overrides.clear()
 
 

@@ -1,0 +1,50 @@
+Questions to Ask Users Beyond the Resume
+Non-intrusive questions that application forms commonly ask, that a resume can't answer, and that most people are comfortable answering once.
+Work setup and availability
+• Earliest start date, and whether it's flexible
+• Notice period at current job (or "not currently employed")
+• Work arrangement preferences: remote, hybrid, on-site
+• Willing to relocate? Which regions or cities?
+• Willing to travel? Roughly what percentage?
+• Comfortable with a standard work schedule, or limited to certain hours?
+• Employment types wanted: full-time, part-time, contract, internship
+Compensation
+• Desired salary or range (and currency)
+• Minimum acceptable salary
+• Whether the figures are negotiable
+These are optional because some people prefer to leave them blank. Store them as nullable so a blank answer routes to manual entry.
+Contact and logistics
+• Preferred contact method and best time to reach them
+• Preferred first name or nickname, and pronouns if they want them shown
+• Current city or time zone, if different from the address on the resume
+• Phone type (mobile or home) and whether text messages are okay
+Application history and sourcing
+• How they usually find jobs (LinkedIn, referrals, careers sites), as a default for "How did you hear about us?"
+• Whether they've applied to or worked for any particular company before. Ask this per employer at application time, not up front.
+• Anyone they'd like listed as a referrer, with name and relationship, if they have one
+Education details forms ask for but resumes omit
+• Exact graduation month and year, or expected graduation
+• Whether they're currently enrolled
+• Standardized test scores they're comfortable reporting (SAT, ACT, GRE), or "did not take." Asking directly turns a gap into an honest answer.
+• GPA scale, and whether they want to share it
+• Graduate or doctoral GPA, if any
+Professional preferences and eligibility basics
+• Job titles and industries they're targeting, for relevance and for "desired role" fields
+• Years of experience in specific skills (e.g. "5 years of Python"), since resumes rarely state these
+• Whether they hold or have held a security clearance (a yes/no/prefer-not-to-say choice)
+• Professional licenses or certifications with an expiry date, if relevant to the role
+• Languages they can work in and their proficiency
+• Whether they have a driver's license or reliable transportation, which some on-site roles ask about
+• Whether they're at least 18 (usually a form checkbox)
+Work authorization (the one sensitive item here)
+Keep this as a short fixed set of facts: authorized to work now, needs sponsorship now, may need sponsorship later, and an optional visa type and expiry. Make it clear why you're asking and that users can edit it.
+Links and materials
+• A portfolio, GitHub, or personal site they want used as the default "website" link
+• Whether they want a default cover-letter paragraph or short "why do you want to work here" template. A reusable draft saves time, and they edit it per company.
+• Whether they have references available, and whether they're comfortable giving contact details
+Things to ask only if needed
+Demographic questions (gender, ethnicity, veteran status, disability) are voluntary on almost every form. Don't ask during onboarding. Default them to "decline" and let users opt in under a clearly labeled setting. The same goes for criminal history, relatives at a company, or non-compete obligations. Ask those only when a specific application needs them, and only when the user is already reviewing that form.
+Making it low-friction
+• Show it as a short checklist (5–10 questions), with "skip" always available.
+• Group answers into the facts your rules actually use, so each question is worth asking.
+• Allow "prefer not to say" and "ask me each time" as stored values, so the system leaves the field blank instead of guessing.
