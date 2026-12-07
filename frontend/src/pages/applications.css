@@ -1,0 +1,121 @@
+.tracking-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.tracking-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  border: 1px solid #c6d3d7;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.tracking-stat span {
+  font-size: 0.9rem;
+}
+
+.tracking-stat strong {
+  font-size: 2rem;
+}
+
+.tracking-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 1.5rem 0;
+  flex-wrap: wrap;
+}
+
+.tracking-toolbar select {
+  padding: 0.65rem;
+  border: 1px solid #c6d3d7;
+  font: inherit;
+}
+
+.tracking-status {
+  display: inline-block;
+  width: fit-content;
+  padding: 0.3rem 0.65rem;
+  margin-top: 0.5rem;
+  border: 1px solid #c6d3d7;
+  text-transform: capitalize;
+  font-size: 0.85rem;
+}
+
+.tracking-status.submitted {
+  background: #e5f4e9;
+  color: #236b38;
+}
+
+.tracking-status.not_submitted {
+  background: #fff4d9;
+  color: #805b10;
+}
+
+.tracking-status.failed {
+  background: #fce7e7;
+  color: #a52323;
+}
+
+@media (max-width: 700px) {
+  .tracking-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.review-filter {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 1rem 0;
+  cursor: pointer;
+}
+
+.review-filter input {
+  width: 18px;
+  height: 18px;
+  accent-color: #0c5c66;
+}
+
+.field-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  margin-bottom: 1.5rem;
+}
+
+.field-table td {
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+
+.field-status {
+  display: inline-block;
+  padding: 0.3rem 0.6rem;
+  font-size: 0.85rem;
+  text-transform: capitalize;
+}
+
+.field-status.valid {
+  background: #e5f4e9;
+  color: #236b38;
+}
+
+.field-status.invalid {
+  background: #fce7e7;
+  color: #a52323;
+}
+
+.field-status.manual_entry_required {
+  background: #fff4d9;
+  color: #805b10;
+}
+
+.field-status.pending {
+  background: #e8ecee;
+  color: #53636a;
+}

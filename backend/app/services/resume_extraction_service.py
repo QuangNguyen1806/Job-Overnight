@@ -3,6 +3,7 @@ import re
 import json
 import pymupdf
 import phonenumbers
+import unicodedata
 
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -57,7 +58,12 @@ class ResumeExtractionService:
                     if uri:
                         hyperlinks.append(uri)
 
-        text = "\n".join(pages)
+        text = unicodedata.normalize(
+            "NFC",
+            "\n".join(pages)
+                .replace("\x00", "")
+                .replace("\uf0b7", "•")
+        )
 
         if not text.strip():
             raise ValueError(

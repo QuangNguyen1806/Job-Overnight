@@ -5,11 +5,53 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Job-Overnight</title>
   <link rel="stylesheet" href="popup.css">
+  <script src="auth.js" defer></script>
+  <script src="popup.js" defer></script>
   <script src="popup.js" defer></script>
 </head>
 <body>
   <header><h1>Job-Overnight</h1><p>Application Autofill Assistant</p></header>
   <main>
+      <section id="authentication">
+
+      <form id="login-form">
+
+          <h2>Sign in</h2>
+
+          <label for="login-email">Email</label>
+
+          <input
+              id="login-email"
+              type="email"
+              autocomplete="username"
+              required
+          />
+
+          <label for="login-password">Password</label>
+
+          <input
+              id="login-password"
+              type="password"
+              autocomplete="current-password"
+              required
+          />
+
+          <button id="login-button" type="submit">
+              Sign in
+          </button>
+
+      </form>
+
+      <button
+          id="logout-button"
+          type="button"
+          class="secondary"
+          hidden
+      >
+          Sign out
+      </button>
+
+    </section>
     <p id="page">Checking active tab…</p>
     <p id="job"></p>
     <button id="start" disabled>Start Autofill</button>

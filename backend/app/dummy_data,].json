@@ -1,0 +1,204 @@
+{
+  "name": "JACOB KINYUA",
+  "first_name": "Jacob",
+  "last_name": "Kinyua",
+  "preferred_name": "Jacob",
+  "email": "jacob@example.com",
+  "phone": "+12025550123",
+  "phone_region": "US",
+  "phone_country": "United States +1",
+  "location": "Brooklyn, NY, USA",
+  "address": {
+    "street": "123 Example Street",
+    "apartment": "4A",
+    "city": "Brooklyn",
+    "state": "New York",
+    "zip_code": "11201",
+    "country": "United States"
+  },
+  "linkedin": "https://www.linkedin.com/in/example-candidate",
+  "github": "https://github.com/example-candidate",
+  "portfolio": "https://portfolio.example.com",
+  "professional_summary": "Computer Science student with experience in full-stack development, database management, cybersecurity and software engineering. Interested in developing scalable software solutions.",
+  "education": [
+    {
+      "institution": "New York University",
+      "degree": "Bachelor’s Degree",
+      "field_of_study": "Computer Science",
+      "start_date": "2023",
+      "end_date": "2027",
+      "graduation_month": "2027-05",
+      "currently_enrolled": true,
+      "gpa": "3.41/4.00",
+      "gpa_scale": 4.0,
+      "coursework": [
+        "Introduction to Programming",
+        "Data Structures and Algorithms",
+        "Discrete Mathematics",
+        "Object-oriented Programming",
+        "Database Systems",
+        "Computer Networking"
+      ],
+      "honors": [
+        "Dean's List"
+      ]
+    }
+  ],
+  "experience": [
+    {
+      "company": "Example Technologies",
+      "title": "Software Engineering Intern",
+      "location": "New York, NY",
+      "employment_type": "Internship",
+      "start_date": "2025-06",
+      "end_date": "2025-08",
+      "currently_employed": false,
+      "responsibilities": [
+        "Developed REST API endpoints using Python and Flask.",
+        "Collaborated with engineers to implement frontend features.",
+        "Performed software testing and resolved application bugs.",
+        "Worked with PostgreSQL databases."
+      ],
+      "achievements": [
+        "Improved API response times by 20 percent."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Roebling Hall Project",
+      "description": "Virtual architectural design project.",
+      "technologies": [
+        "Autodesk Revit"
+      ],
+      "responsibilities": [
+        "Led a team of three to develop a virtual design of a renovated academic building.",
+        "Created a promotional video and miniature 3D model."
+      ],
+      "achievements": [],
+      "url": null
+    },
+    {
+      "name": "Weather App",
+      "description": "Real-time weather application with clothing recommendations.",
+      "technologies": [
+        "Google Weather API",
+        "JavaScript",
+        "React"
+      ],
+      "responsibilities": [
+        "Developed a website that retrieved weather data.",
+        "Displayed real-time weather conditions.",
+        "Generated clothing recommendations based on weather conditions."
+      ],
+      "achievements": [],
+      "url": "https://weather.example.com"
+    },
+    {
+      "name": "Movie App",
+      "description": "Movie discovery and rating platform.",
+      "technologies": [
+        "IMDB API",
+        "Railway",
+        "JavaScript"
+      ],
+      "responsibilities": [
+        "Developed a movie website that allowed users to rate movies.",
+        "Implemented a backend to handle GET and POST requests."
+      ],
+      "achievements": [],
+      "url": "https://movies.example.com"
+    },
+    {
+      "name": "Bot Battlr",
+      "description": "Interactive bot collection application.",
+      "technologies": [
+        "JSON",
+        "React"
+      ],
+      "responsibilities": [
+        "Developed a website that allowed users to create custom bot armies."
+      ],
+      "achievements": [],
+      "url": "https://bots.example.com"
+    },
+    {
+      "name": "Grocers App",
+      "description": "Online grocery shopping platform.",
+      "technologies": [
+        "Heroku",
+        "JavaScript"
+      ],
+      "responsibilities": [
+        "Developed an online grocery shopping website.",
+        "Implemented frontend shopping functionalities."
+      ],
+      "achievements": [],
+      "url": "https://grocers.example.com"
+    }
+  ],
+  "technical_skills": [
+    "Heroku",
+    "Git",
+    "Linux",
+    "Databases",
+    "Autodesk Revit",
+    "Autodesk Fusion",
+    "MS Suite",
+    "JavaScript",
+    "C++",
+    "Python",
+    "React",
+    "Ruby",
+    "Ruby on Rails",
+    "SQL",
+    "PostgreSQL",
+    "Docker",
+    "FastAPI",
+    "Flask",
+    "REST APIs",
+    "HTML",
+    "CSS"
+  ],
+  "soft_skills": [
+    "Communication",
+    "Teamwork",
+    "Problem Solving",
+    "Leadership",
+    "Time Management",
+    "Adaptability"
+  ],
+  "certifications": [
+    {
+      "name": "Example Cloud Fundamentals Certification",
+      "issuer": "Example Training Organization",
+      "date": "2025-06",
+      "expires": null
+    }
+  ],
+  "languages": [
+    {
+      "language": "English",
+      "proficiency": "Fluent"
+    },
+    {
+      "language": "Swahili",
+      "proficiency": "Fluent"
+    }
+  ],
+  "awards": [
+    {
+      "name": "Example Software Engineering Award",
+      "issuer": "Example University",
+      "date": "2025"
+    }
+  ],
+  "activities": [
+    {
+      "organization": "Example Computer Science Club",
+      "role": "Member",
+      "start_date": "2024-01",
+      "end_date": null
+    }
+  ]
+}

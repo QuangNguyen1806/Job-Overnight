@@ -3,7 +3,9 @@ from pydantic import BaseModel, Field
 
 import logging
 import re
-
+from app.services.application_eligibility_service import (
+    require_application_eligibility,
+)
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
@@ -54,12 +56,20 @@ from app.schemas.application_schema import (
     MapFieldsOut,
     SaveAutofillResultsRequest,
     ConfirmSubmissionRequest,
+    ManualAutofillApprovalRequest,
     ApplicationTrackingOut,
     ApplicationListOut,
     ApplicationSummaryOut,
     ApplicationDetailOut
 )
 
+from app.services.application_eligibility_service import (
+    get_application_assessment,
+    assessment_hash,
+    require_manual_review_allowed,
+    require_autofill_authorization,
+    require_application_eligibility,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -408,6 +418,11 @@ def autofill_application(
     )
 
 
+    require_application_eligibility(
+        db=db,
+        user_id=user_id,
+        listing_id=listing_id,
+    )
     # STEP 2: Retrieve stored resume.
 
     stored_profile = db.scalar(
@@ -846,6 +861,119 @@ def resolve_listing(
             "application_url": stored_url}
 
 
+
+
+@router.post(
+    "/manual-approval",
+    response_model=PreparedApplicationOut,
+    status_code=201
+)
+def approve_manual_autofill(
+    body: ManualAutofillApprovalRequest,
+    response: Response,
+    user_id: UUID = Depends(current_user_id),
+    db: Session = Depends(get_db)
+):
+
+    listing = db.get(
+        JobListing,
+        body.listing_id
+    )
+
+    if listing is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Job listing not found."
+        )
+
+    if not listing.application_url:
+        raise HTTPException(
+            status_code=400,
+            detail="Job listing has no application URL."
+        )
+
+    application_url = validateApplicationURL(
+        listing.application_url
+    )
+
+    getStoredProfile(user_id, db)
+
+    assessment = get_application_assessment(
+        db=db,
+        user_id=user_id,
+        listing_id=body.listing_id
+    )
+
+    require_manual_review_allowed(assessment)
+
+    review_fields = (
+        "match_score",
+        "resume_score",
+        "company_score",
+        "failed_criteria",
+        "unknown_criteria",
+        "auto_apply_eligible",
+    )
+
+    current = assessment["evaluation"]
+
+    for field in review_fields:
+
+        if (
+            field not in body.reviewed_evaluation
+            or body.reviewed_evaluation[field]
+            != current.get(field)
+        ):
+            raise HTTPException(
+                status_code=409,
+                detail=(
+                    "The evaluation has changed. "
+                    "Evaluate the job again before approving."
+                )
+            )
+
+    if body.reviewed_labor != assessment["labor"]:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "The labor assessment has changed. "
+                "Review the latest evaluation."
+            )
+        )
+
+    application, created = getOrCreateApplication(
+        user_id=user_id,
+        listing_id=body.listing_id,
+        db=db
+    )
+
+    ensureApplicationEditable(application)
+
+    application.manual_autofill_approved_at = (
+        datetime.now(timezone.utc)
+    )
+
+    application.manual_autofill_review_hash = (
+        assessment_hash(assessment)
+    )
+
+    db.flush()
+
+    if not created:
+        response.status_code = 200
+
+    return {
+        **serializeApplication(application),
+
+        "application_url": application_url,
+
+        "message": (
+            "Manual autofill authorized. "
+            "Review all populated fields before submission."
+        )
+    }
+
+
 @router.post(
     "/prepare",
     response_model=PreparedApplicationOut,
@@ -881,13 +1009,20 @@ def prepare_application(
 
     # Confirm that the user has a stored resume.
     getStoredProfile(user_id, db)
+    
 
     application, created = getOrCreateApplication(
         user_id=user_id,
         listing_id=body.listing_id,
-        db=db
+        db=db,
     )
 
+    require_autofill_authorization(
+        db=db,
+        user_id=user_id,
+        listing_id=body.listing_id,
+        application=application,
+    )
     if not created:
         response.status_code = 200
 
@@ -913,7 +1048,7 @@ def map_application_fields(
     user_id: UUID = Depends(current_user_id),
     db: Session = Depends(get_db)
 ):
-
+    
     application = getLockedApplication(
         application_id,
         user_id,
@@ -921,6 +1056,13 @@ def map_application_fields(
     )
 
     ensureApplicationEditable(application)
+
+    require_autofill_authorization(
+        db=db,
+        user_id=user_id,
+        listing_id=application.listing_id,
+        application=application,
+    )
 
     verifyExtensionURL(
         application,
@@ -1070,6 +1212,13 @@ def save_autofill_results(
     )
 
     ensureApplicationEditable(application)
+
+    require_autofill_authorization(
+        db=db,
+        user_id=user_id,
+        listing_id=application.listing_id,
+        application=application,
+    )
 
     application_url = verifyExtensionURL(
         application,

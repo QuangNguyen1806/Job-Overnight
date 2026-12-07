@@ -1,0 +1,77 @@
+.criteria-section {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.criteria-section fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.criteria-section fieldset > label {
+  margin-top: 1rem;
+}
+
+.criteria-threshold {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.criteria-threshold strong {
+  font-size: 1.5rem;
+}
+
+.criteria-section input[type="range"] {
+  width: 100%;
+  accent-color: #0c5c66;
+  cursor: pointer;
+}
+
+.criteria-range-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.criteria-options {
+  display: grid;
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.criteria-section .criteria-options label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.8rem;
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.criteria-options input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #0c5c66;
+  flex-shrink: 0;
+}
+
+.criteria-section .actions {
+  margin-top: 1.5rem;
+}
+
+@media (max-width: 650px) {
+  .criteria-options {
+    grid-template-columns: 1fr;
+  }
+}

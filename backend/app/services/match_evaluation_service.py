@@ -84,10 +84,18 @@ class MatchEvaluationService:
             elif job_listing.salary<criteria.minimum_salary: failed.append('salary')
         # labor is None only when no labor provider is configured: the check is skipped, not unknown.
         labor=company.get('labor')
-        if labor is not None:
-            compliant=labor.get('compliant') if isinstance(labor,dict) else None
-            if compliant is False: failed.append('labor compliance')
-            elif compliant is not True: unknown.append('labor compliance')
+
+        compliant = (
+            labor.get('compliant')
+            if isinstance(labor, dict)
+            else None
+        )
+
+        if compliant is False:
+            failed.append('labor compliance')
+
+        elif compliant is not True:
+            unknown.append('labor compliance')
         location,title,description=(getattr(job_listing,k,None) for k in ('location','title','description'))
         required=normalized(job_listing.required_skills)
         evidence={'state':getattr(job_listing.company,'state',None),'salary':job_listing.salary,'location':location,'title':title,

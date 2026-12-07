@@ -5,6 +5,7 @@ let tabURL = null;
 let state = null;
 let busy = false;
 let initialized = false;
+let authenticated = false;
 const running = new Set(['preparing','detecting','mapping','populating','validating','saving']);
 const review = new Set(['awaiting_review','review_required','ready_for_review']);
 const savedStages = new Set(['review_required','ready_for_review']);
@@ -23,10 +24,33 @@ function render() {
   for (const [id,key] of Object.entries({total:'totalFields',mapped:'mappedCount',populated:'populatedFields',verified:'verifiedFields',manual:'manualReviewCount'})) $(''+id).textContent = state?.[key] ?? '—';
   $('resume').textContent = state?.resumeUploaded == null ? '—' : state.resumeUploaded ? 'Attached' : 'Not attached';
   $('submission').textContent = 'Submission: ' + (state?.submissionStatus || '—');
-  $('start').disabled = !initialized || !supported || locked || (samePage && completed);
-  $('validate').disabled = !initialized || !samePage || locked || completed || !review.has(stage);
-  // Confirmation remains available on the original tab after navigation to a thank-you page.
-  $('confirmed').disabled = !initialized || locked || completed || !savedStages.has(stage);
+  $("start").disabled =
+    !authenticated ||
+    !initialized ||
+    !supported ||
+    locked ||
+    (samePage && completed);
+
+  $("validate").disabled =
+      !authenticated ||
+      !initialized ||
+      !samePage ||
+      locked ||
+      completed ||
+      !review.has(stage);
+
+  $("confirmed").disabled =
+      !authenticated ||
+      !initialized ||
+      locked ||
+      completed ||
+      !savedStages.has(stage);
+
+  $("confirm").disabled =
+      $("confirmed").disabled ||
+      !$("confirmed").checked;
+
+  $("logout-button").disabled = locked;
   $('confirm').disabled = $('confirmed').disabled || !$('confirmed').checked;
   if ($('confirmed').disabled) $('confirmed').checked = false;
   if (state?.error) showError(state.error);
@@ -58,6 +82,82 @@ chrome.storage.onChanged.addListener((changes,area) => {
   const change = changes[`autofill_state_${tabId}`];
   if (change) { state = change.newValue || null; render(); }
 });
+
+async function refreshAuthentication() {
+
+    authenticated =
+        await isExtensionAuthenticated();
+
+    $("login-form").hidden = authenticated;
+
+    $("logout-button").hidden = !authenticated;
+
+    render();
+}
+
+
+$("login-form").addEventListener(
+    "submit",
+    async (event) => {
+
+        event.preventDefault();
+
+        const email = $("login-email").value.trim();
+        const password = $("login-password").value;
+
+        $("login-button").disabled = true;
+
+        showError("");
+
+        try {
+
+            await loginExtension(email, password);
+
+            $("login-password").value = "";
+
+            await refreshAuthentication();
+
+        } catch (error) {
+
+            showError(error.message);
+
+        } finally {
+
+            $("login-button").disabled = false;
+
+        }
+    }
+);
+
+
+$("logout-button").addEventListener(
+    "click",
+    async () => {
+
+        if (busy || running.has(state?.stage)) return;
+
+        await logoutExtension();
+
+        state = null;
+
+        showError("");
+
+        await refreshAuthentication();
+    }
+);
+
+
+chrome.storage.onChanged.addListener(
+    (changes, area) => {
+
+        if (
+            area === "session" &&
+            changes.accessToken
+        ) {
+            void refreshAuthentication();
+        }
+    }
+);
 async function init() {
   try {
     const [tab] = await chrome.tabs.query({active:true,currentWindow:true});
@@ -68,4 +168,12 @@ async function init() {
   } catch (error) { showError(error.message); }
   render();
 }
-init();
+
+async function initializePopup() {
+
+    await refreshAuthentication();
+
+    await init();
+}
+
+initializePopup();

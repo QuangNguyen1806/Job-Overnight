@@ -52,6 +52,7 @@ def test_failed_lookup_is_unknown_not_an_exception():
 
 
 def test_provider_only_when_key_is_set(monkeypatch):
+    monkeypatch.setenv("LABOR_PROVIDER", "api")
     monkeypatch.delenv('DOL_API_KEY', raising=False)
     assert labor_provider_from_env() is None
     monkeypatch.setenv('DOL_API_KEY', 'k')

@@ -1,0 +1,383 @@
+{
+    "resume_analysis": {
+        "overall_score": 79.95,
+        "summary": "The resume presents a strong early-career candidate with relevant education, measurable work achievements, and a solid project portfolio. Clarity and completeness are high, with specific dates and detailed responsibilities. The main opportunities for improvement are adding verifiable project links, reducing redundancy in project descriptions, and providing context for technical skills that lack direct supporting evidence.",
+        "category_scores": {
+            "completeness": 85,
+            "clarity": 82,
+            "experience_quality": 80,
+            "skills_presentation": 78,
+            "achievements": 76
+        },
+        "strengths": [
+            "Quantifiable achievements in work experience, including a 30% increase in web traffic and 10% revenue boost from online bookings.",
+            "Relevant cybersecurity externship with concrete security outcomes (100% protection against eavesdropping, MITM, and replay attacks).",
+            "Strong alignment between coursework and target domains (computer science, cybersecurity, software engineering).",
+            "Active participation in relevant organizations (National Society for Black Engineers, NYU OSIRIS Lab).",
+            "Diverse project portfolio demonstrating full-stack development, automation, and API integration skills.",
+            "Complete contact information including email, phone, LinkedIn, and GitHub."
+        ],
+        "weaknesses": [
+            {
+                "section": "Projects",
+                "issue": "Some project responsibilities duplicate the project description rather than adding distinct detail.",
+                "severity": "low",
+                "recommendation": "Rewrite responsibilities to focus on specific actions, decisions, and outcomes rather than restating the description."
+            },
+            {
+                "section": "Projects",
+                "issue": "No project URLs or repository links are provided to verify or review code.",
+                "severity": "medium",
+                "recommendation": "Add GitHub repository links or live demo URLs for each project."
+            },
+            {
+                "section": "Technical Skills",
+                "issue": "Several listed technical skills (e.g., C++, C, Ruby, Docker, Selenium) lack direct evidence in the supplied experience or projects.",
+                "severity": "low",
+                "recommendation": "Tag skills with context (e.g., coursework, project, or professional use) to distinguish proficiency levels."
+            },
+            {
+                "section": "Optional Sections",
+                "issue": "Soft skills, certifications, languages, and awards sections are empty.",
+                "severity": "low",
+                "recommendation": "Integrate soft skills into experience descriptions and add certifications or language proficiencies as they are obtained."
+            },
+            {
+                "section": "Experience",
+                "issue": "Work experience roles are short-term (2-3 months).",
+                "severity": "low",
+                "recommendation": "This is understandable for a current student; emphasize project depth and academic work to compensate."
+            }
+        ],
+        "missing_information": [
+            "Project live URLs or GitHub repository links.",
+            "Professional summary (optional).",
+            "GPA and academic honors (optional).",
+            "Location (optional; not penalized per guidelines).",
+            "Evidence of soft skills or certifications."
+        ],
+        "improvements": [
+            "Add URLs or repository links to projects so reviewers can assess code quality and functionality.",
+            "Rewrite project responsibilities to focus on specific actions and outcomes rather than repeating the project description.",
+            "Add a brief professional summary to clarify career focus (e.g., software engineering, cybersecurity, or full-stack development).",
+            "Tag technical skills with context (e.g., 'C++ (academic coursework)') to distinguish between proficient and familiar tools.",
+            "Include soft skills by integrating collaboration, communication, or leadership examples into experience descriptions.",
+            "Consider including GPA if it is strong, and list any relevant certifications as they are obtained."
+        ]
+    },
+    "job_match": {
+        "overall_score": 35.0,
+        "required_score": 25.0,
+        "preferred_score": 50.0,
+        "summary": "Candidate is a current NYU Computer Science student (expected 2027) with approximately three months of professional software development experience and several academic/personal projects. The resume shows foundational programming skills and some real-world deployment, but does not meet the 5+ years professional experience requirement and lacks demonstrated experience in C/C++, real-time systems, low-latency computing, and distributed systems.",
+        "strengths": [
+            "Full-stack web development experience with measurable business impact (30% traffic increase, 10% revenue boost)",
+            "Security-focused externship involving MQTT, TLS, and IoT pipeline protection",
+            "Proficiency in Python, JavaScript, HTML, CSS, SQL, React, FastAPI, PostgreSQL, Docker, Git, and Linux",
+            "Relevant coursework in computer networking, security, software engineering, and algorithms"
+        ],
+        "matched_requirements": [
+            {
+                "requirement": "Developed, debugged, and deployed software that has been used in real world applications/projects.",
+                "category": "experience",
+                "importance": "preferred",
+                "status": "matched",
+                "evidence": "Website Developer at Lusoi Ranch and Resort: revamped hotel website, optimized API calls, achieved 30% increase in web traffic and 10% revenue boost from online bookings. CyberSecurity Extern: built and secured an MQTT-based IoT pipeline for water monitoring. Projects include Amazon Price Tracker and Spotify Playlist Creator.",
+                "explanation": "The candidate has deployed a hotel website with measurable business impact and built an IoT pipeline, demonstrating real-world software development and deployment."
+            }
+        ],
+        "partially_matched_requirements": [
+            {
+                "requirement": "Development experience in assembly, C, or C++.",
+                "category": "technical_skill",
+                "importance": "required",
+                "status": "partially_matched",
+                "evidence": "Technical skills list includes C++ and C. No professional responsibilities or project descriptions explicitly mention using assembly, C, or C++.",
+                "explanation": "C and C++ appear in the technical skills list, but the resume does not provide evidence of development experience using these languages in professional roles or projects. Assembly is not mentioned."
+            },
+            {
+                "requirement": "Knowledgeable in network topology, numerical optimization techniques, graph theoretic approaches, or convex optimization.",
+                "category": "technical_skill",
+                "importance": "preferred",
+                "status": "partially_matched",
+                "evidence": "Coursework includes Computer Networking and Design and Analysis of Algorithms.",
+                "explanation": "Computer Networking coursework may relate to network topology, and algorithms coursework may touch on graph theory, but the resume does not explicitly demonstrate numerical optimization, graph theoretic approaches, or convex optimization."
+            },
+            {
+                "requirement": "Experience with distributed systems and internet services.",
+                "category": "technical_skill",
+                "importance": "preferred",
+                "status": "partially_matched",
+                "evidence": "Built a full-stack platform using FastAPI, React, and PostgreSQL; built an MQTT-based IoT pipeline; developed web-based price tracker and Spotify playlist integrations.",
+                "explanation": "The candidate has built internet-facing web applications and an IoT pipeline, but distributed systems experience is not explicitly described."
+            }
+        ],
+        "missing_requirements": [
+            {
+                "requirement": "Bachelor's degree in computer science, engineering, math, or STEM discipline and 5+ years of professional software development experience; OR 7+ years of professional experience in lieu of a degree.",
+                "category": "education",
+                "importance": "required",
+                "status": "not_demonstrated",
+                "evidence": "B.S in Computer Science, Minor in Cybersecurity at New York University (currently enrolled, expected 2027-05); Website Developer at Lusoi Ranch and Resort (2025-06 to 2025-09); CyberSecurity Extern at Extern (2025-06 to 2025-08).",
+                "explanation": "The candidate is still pursuing a bachelor's degree and has only about three months of professional software development experience, which is far below the 5+ years required (or 7+ years in lieu of a degree)."
+            },
+            {
+                "requirement": "Knowledgeable in real-time rendering, game engine development, physics simulation, or other real-time, resource-constrained, high-performance computing.",
+                "category": "technical_skill",
+                "importance": "preferred",
+                "status": "not_demonstrated",
+                "evidence": "None found.",
+                "explanation": "The resume contains no mention of real-time rendering, game engines, physics simulation, or high-performance/low-latency computing."
+            }
+        ],
+        "unassessed_requirements": [
+            {
+                "requirement": "Creative approach to problem solving, exceptional analytical skills, and engineering fundamentals.",
+                "category": "soft_skill",
+                "importance": "preferred",
+                "status": "not_assessable",
+                "evidence": "None explicitly provided; soft_skills section is empty.",
+                "explanation": "The resume does not provide direct evidence or examples of creative problem solving or analytical skills."
+            },
+            {
+                "requirement": "Excellent communication skills both written and verbal.",
+                "category": "soft_skill",
+                "importance": "preferred",
+                "status": "not_assessable",
+                "evidence": "Collaborated with the marketing department to highlight hotel amenities and improve booking flow.",
+                "explanation": "Limited evidence of collaboration exists, but there is no explicit demonstration of written or verbal communication skills; the soft_skills section is empty."
+            },
+            {
+                "requirement": "Ability to work effectively in a dynamic environment with changing needs and requirements.",
+                "category": "soft_skill",
+                "importance": "preferred",
+                "status": "not_assessable",
+                "evidence": "None found.",
+                "explanation": "The resume does not describe experience in dynamic or rapidly changing environments."
+            },
+            {
+                "requirement": "Must be willing to work extended hours and weekends as needed.",
+                "category": "other",
+                "importance": "required",
+                "status": "not_assessable",
+                "evidence": "None found.",
+                "explanation": "The resume does not contain information about availability or willingness to work extended hours or weekends."
+            },
+            {
+                "requirement": "ITAR work authorization: U.S. citizen or national, U.S. lawful permanent resident, refugee, asylee, or eligible to obtain required authorizations from the U.S. Department of State.",
+                "category": "other",
+                "importance": "required",
+                "status": "not_assessable",
+                "evidence": "None found.",
+                "explanation": "The resume does not contain citizenship or work authorization information; per instructions, this should not be inferred."
+            }
+        ],
+        "skill_gaps": [
+            {
+                "skill": "Assembly language development",
+                "priority": "high",
+                "gap_type": "not_demonstrated",
+                "explanation": "Not mentioned anywhere in the resume.",
+                "recommendation": "Study low-level programming and computer architecture; consider a project involving assembly or embedded systems."
+            },
+            {
+                "skill": "C programming",
+                "priority": "high",
+                "gap_type": "insufficient_evidence",
+                "explanation": "Listed in technical skills but no professional or project experience demonstrates its use.",
+                "recommendation": "Complete a systems programming project in C and add it to the resume with specific responsibilities."
+            },
+            {
+                "skill": "C++ programming",
+                "priority": "high",
+                "gap_type": "insufficient_evidence",
+                "explanation": "Listed in technical skills but no professional or project experience demonstrates its use.",
+                "recommendation": "Build a performance-critical application in C++ and document memory management or optimization details."
+            },
+            {
+                "skill": "Real-time / low-latency computing",
+                "priority": "high",
+                "gap_type": "not_demonstrated",
+                "explanation": "No experience with real-time systems, beam planning, or satellite communications is shown.",
+                "recommendation": "Develop a low-latency data processing or networking project with performance benchmarks."
+            },
+            {
+                "skill": "Distributed systems",
+                "priority": "medium",
+                "gap_type": "insufficient_evidence",
+                "explanation": "Web applications and IoT pipeline are present, but distributed systems architecture is not explicitly described.",
+                "recommendation": "Contribute to an open-source distributed system or build a multi-service application with inter-service communication."
+            },
+            {
+                "skill": "Network topology and optimization",
+                "priority": "medium",
+                "gap_type": "insufficient_evidence",
+                "explanation": "Only supported by coursework in Computer Networking; no practical application shown.",
+                "recommendation": "Add a project involving network simulation, routing, or topology analysis."
+            },
+            {
+                "skill": "Numerical optimization, graph theory, or convex optimization",
+                "priority": "medium",
+                "gap_type": "not_demonstrated",
+                "explanation": "Not mentioned in coursework, projects, or experience.",
+                "recommendation": "Complete coursework or a project involving optimization algorithms or graph-based solutions."
+            },
+            {
+                "skill": "Written and verbal communication",
+                "priority": "medium",
+                "gap_type": "insufficient_evidence",
+                "explanation": "Soft skills section is empty; only minimal collaboration evidence exists.",
+                "recommendation": "Add resume bullets describing technical writing, presentations, or cross-functional collaboration."
+            },
+            {
+                "skill": "Adaptability in dynamic environments",
+                "priority": "medium",
+                "gap_type": "not_demonstrated",
+                "explanation": "No evidence of working in rapidly changing environments.",
+                "recommendation": "Highlight any experience with shifting priorities, agile development, or incident response."
+            }
+        ],
+        "improvements": [
+            "> Add a 'Relevant Projects' section that specifies any use of C or C++, including performance constraints or systems-level details.",
+            "> Rewrite experience bullets to emphasize ownership of the full software lifecycle (design, development, testing, deployment, support).",
+            "> Include a 'Technical Skills' breakdown by proficiency level so C/C++ are not overstated relative to demonstrated experience.",
+            "> Add soft-skill evidence such as presenting project findings, writing documentation, or collaborating with non-technical stakeholders.",
+            "> Consider a capstone or personal project involving real-time data streaming, low-latency networking, or satellite/telecom simulation to align with Starlink's focus."
+        ]
+    },
+    "skill_gaps": {
+        "total_gaps": 9,
+        "high_priority": [
+            {
+                "skill": "Assembly language development",
+                "priority": "high",
+                "gap_type": "not_demonstrated",
+                "explanation": "Not mentioned anywhere in the resume.",
+                "recommendation": "Study low-level programming and computer architecture; consider a project involving assembly or embedded systems."
+            },
+            {
+                "skill": "C programming",
+                "priority": "high",
+                "gap_type": "insufficient_evidence",
+                "explanation": "Listed in technical skills but no professional or project experience demonstrates its use.",
+                "recommendation": "Complete a systems programming project in C and add it to the resume with specific responsibilities."
+            },
+            {
+                "skill": "C++ programming",
+                "priority": "high",
+                "gap_type": "insufficient_evidence",
+                "explanation": "Listed in technical skills but no professional or project experience demonstrates its use.",
+                "recommendation": "Build a performance-critical application in C++ and document memory management or optimization details."
+            },
+            {
+                "skill": "Real-time / low-latency computing",
+                "priority": "high",
+                "gap_type": "not_demonstrated",
+                "explanation": "No experience with real-time systems, beam planning, or satellite communications is shown.",
+                "recommendation": "Develop a low-latency data processing or networking project with performance benchmarks."
+            }
+        ],
+        "medium_priority": [
+            {
+                "skill": "Distributed systems",
+                "priority": "medium",
+                "gap_type": "insufficient_evidence",
+                "explanation": "Web applications and IoT pipeline are present, but distributed systems architecture is not explicitly described.",
+                "recommendation": "Contribute to an open-source distributed system or build a multi-service application with inter-service communication."
+            },
+            {
+                "skill": "Network topology and optimization",
+                "priority": "medium",
+                "gap_type": "insufficient_evidence",
+                "explanation": "Only supported by coursework in Computer Networking; no practical application shown.",
+                "recommendation": "Add a project involving network simulation, routing, or topology analysis."
+            },
+            {
+                "skill": "Numerical optimization, graph theory, or convex optimization",
+                "priority": "medium",
+                "gap_type": "not_demonstrated",
+                "explanation": "Not mentioned in coursework, projects, or experience.",
+                "recommendation": "Complete coursework or a project involving optimization algorithms or graph-based solutions."
+            },
+            {
+                "skill": "Written and verbal communication",
+                "priority": "medium",
+                "gap_type": "insufficient_evidence",
+                "explanation": "Soft skills section is empty; only minimal collaboration evidence exists.",
+                "recommendation": "Add resume bullets describing technical writing, presentations, or cross-functional collaboration."
+            },
+            {
+                "skill": "Adaptability in dynamic environments",
+                "priority": "medium",
+                "gap_type": "not_demonstrated",
+                "explanation": "No evidence of working in rapidly changing environments.",
+                "recommendation": "Highlight any experience with shifting priorities, agile development, or incident response."
+            }
+        ],
+        "low_priority": []
+    },
+    "recommendations": {
+        "general_resume_improvements": [
+            "Add URLs or repository links to projects so reviewers can assess code quality and functionality.",
+            "Rewrite project responsibilities to focus on specific actions and outcomes rather than repeating the project description.",
+            "Add a brief professional summary to clarify career focus (e.g., software engineering, cybersecurity, or full-stack development).",
+            "Tag technical skills with context (e.g., 'C++ (academic coursework)') to distinguish between proficient and familiar tools.",
+            "Include soft skills by integrating collaboration, communication, or leadership examples into experience descriptions.",
+            "Consider including GPA if it is strong, and list any relevant certifications as they are obtained."
+        ],
+        "job_specific_improvements": [
+            "> Add a 'Relevant Projects' section that specifies any use of C or C++, including performance constraints or systems-level details.",
+            "> Rewrite experience bullets to emphasize ownership of the full software lifecycle (design, development, testing, deployment, support).",
+            "> Include a 'Technical Skills' breakdown by proficiency level so C/C++ are not overstated relative to demonstrated experience.",
+            "> Add soft-skill evidence such as presenting project findings, writing documentation, or collaborating with non-technical stakeholders.",
+            "> Consider a capstone or personal project involving real-time data streaming, low-latency networking, or satellite/telecom simulation to align with Starlink's focus."
+        ],
+        "skill_development": [
+            {
+                "skill": "Assembly language development",
+                "priority": "high",
+                "recommendation": "Study low-level programming and computer architecture; consider a project involving assembly or embedded systems."
+            },
+            {
+                "skill": "C programming",
+                "priority": "high",
+                "recommendation": "Complete a systems programming project in C and add it to the resume with specific responsibilities."
+            },
+            {
+                "skill": "C++ programming",
+                "priority": "high",
+                "recommendation": "Build a performance-critical application in C++ and document memory management or optimization details."
+            },
+            {
+                "skill": "Real-time / low-latency computing",
+                "priority": "high",
+                "recommendation": "Develop a low-latency data processing or networking project with performance benchmarks."
+            },
+            {
+                "skill": "Distributed systems",
+                "priority": "medium",
+                "recommendation": "Contribute to an open-source distributed system or build a multi-service application with inter-service communication."
+            },
+            {
+                "skill": "Network topology and optimization",
+                "priority": "medium",
+                "recommendation": "Add a project involving network simulation, routing, or topology analysis."
+            },
+            {
+                "skill": "Numerical optimization, graph theory, or convex optimization",
+                "priority": "medium",
+                "recommendation": "Complete coursework or a project involving optimization algorithms or graph-based solutions."
+            },
+            {
+                "skill": "Written and verbal communication",
+                "priority": "medium",
+                "recommendation": "Add resume bullets describing technical writing, presentations, or cross-functional collaboration."
+            },
+            {
+                "skill": "Adaptability in dynamic environments",
+                "priority": "medium",
+                "recommendation": "Highlight any experience with shifting priorities, agile development, or incident response."
+            }
+        ]
+    }
+}

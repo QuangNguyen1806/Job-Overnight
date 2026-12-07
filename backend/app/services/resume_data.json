@@ -1,0 +1,187 @@
+{
+    "name": "Jacob Kinyua",
+    "first_name": "Jacob",
+    "middle_name": null,
+    "last_name": "Kinyua",
+    "email": "kinyuajacob303@gmail.com",
+    "phone": "+19142273803",
+    "phone_region": "US",
+    "phone_country_code": "+1",
+    "location": null,
+    "address": {
+        "street_address": null,
+        "city": null,
+        "state": null,
+        "zip_code": null,
+        "country": null
+    },
+    "linkedin": "https://linkedin.com/in/jacob-kinyua",
+    "github": "https://github.com/Jacob-Kinyua",
+    "portfolio": null,
+    "professional_summary": null,
+    "education": [
+        {
+            "institution": "New York University",
+            "degree": "Bachelor's Degree",
+            "degree_title": "B.S in Computer Science, Minor in Cybersecurity",
+            "field_of_study": "Computer Science",
+            "start_date": "2023-09",
+            "end_date": "2027-05",
+            "currently_enrolled": true,
+            "gpa": null,
+            "coursework": [
+                "Data Structures and Algorithms",
+                "Object-Oriented Programming",
+                "Design and Analysis of Algorithms",
+                "Computer Architecture and Organisation",
+                "Introduction to Operating Systems",
+                "Computer Networking",
+                "Computer Security",
+                "Application Security",
+                "Network Security",
+                "Software Engineering",
+                "Penetration Testing and Vulnerability Analysis",
+                "Databases",
+                "Design Project"
+            ],
+            "honors": []
+        }
+    ],
+    "experience": [
+        {
+            "company": "Lusoi Ranch and Resort",
+            "position": "Website Developer",
+            "employment_type": null,
+            "location": "Nanyuki, Kenya",
+            "start_date": "2025-06",
+            "end_date": "2025-09",
+            "currently_employed": false,
+            "responsibilities": [
+                "Utilised Javascript, HTML and CSS to revamp the hotel website optimizing API calls to improve booking speed and overall usability.",
+                "Collaborated with the marketing department to highlight unique hotel amenities, seasonal offers, and featured packages, improving discoverability and booking flow."
+            ],
+            "achievements": [
+                "Achieved a 30% increase in web traffic and boosted revenue from online hotel package bookings by 10%."
+            ],
+            "technologies": [
+                "Javascript",
+                "HTML",
+                "CSS"
+            ]
+        },
+        {
+            "company": "Extern",
+            "position": "CyberSecurity Extern",
+            "employment_type": null,
+            "location": "Remote",
+            "start_date": "2025-06",
+            "end_date": "2025-08",
+            "currently_employed": false,
+            "responsibilities": [
+                "Built and secured an MQTT based IoT pipeline using, python, TLS for encryption and device certificates to simulate and protect real-time water monitoring systems.",
+                "Conducted security testing, including replay simulations and TLS performance benchmarking, identifying vulnerabilities and tuning defenses."
+            ],
+            "achievements": [
+                "Achieved 100% protection against eavesdropping attempts, man-in-the middle attacks and replay attacks confirmed with benchmark results."
+            ],
+            "technologies": [
+                "Python",
+                "TLS",
+                "MQTT"
+            ]
+        }
+    ],
+    "projects": [
+        {
+            "name": "Daily Motiv Inspiration Emailer",
+            "description": "Built a full-stack career-inspiration platform using FastAPI, React, and PostgreSQL to generate personalized role-model recommendations based on users’ occupations, goals, career stages, and interests.",
+            "technologies": [
+                "FastAPI",
+                "React",
+                "PostgreSQL",
+                "Gemini API"
+            ],
+            "responsibilities": [
+                "Built a full-stack career-inspiration platform using FastAPI, React, and PostgreSQL to generate personalized role-model recommendations based on users’ occupations, goals, career stages, and interests.",
+                "Developed an AI-powered recommendation pipeline using the Gemini API to research and score role models, store recommendation history, and prevent repeated recommendations.",
+                "Implemented passwordless email authentication, profile management, personalized email delivery, and a React dashboard for viewing and managing recommendations."
+            ],
+            "achievements": [],
+            "url": null
+        },
+        {
+            "name": "Amazon Price Tracker",
+            "description": "Developed a Python-based Amazon price tracker with a responsive Bootstrap interface and CamelCamelCamel integration for historical price comparison.",
+            "technologies": [
+                "Python",
+                "Bootstrap",
+                "CamelCamelCamel"
+            ],
+            "responsibilities": [
+                "Developed a Python-based Amazon price tracker with a responsive Bootstrap interface and CamelCamelCamel integration for historical price comparison.",
+                "Implemented automated price alerts with email notifications, historical low tracking, and probability-based analysis to identify potential opportunities to purchase items at target prices."
+            ],
+            "achievements": [
+                "Improved price tracking accuracy through automated data validation and structured scraping logic."
+            ],
+            "url": null
+        },
+        {
+            "name": "Spotify Playlist Creator",
+            "description": "Built an automated Spotify playlist generator using Python and BeautifulSoup to parse music release data from online sources.",
+            "technologies": [
+                "Python",
+                "BeautifulSoup",
+                "Spotify API"
+            ],
+            "responsibilities": [
+                "Built an automated Spotify playlist generator using Python and BeautifulSoup to parse music release data from online sources.",
+                "Integrated the Spotify API to fetch new releases and dynamically update user playlists, reducing manual playlist curation.",
+                "Implemented year-based filtering to identify relevant releases and automatically generate playlists from collected music data."
+            ],
+            "achievements": [],
+            "url": null
+        }
+    ],
+    "technical_skills": [
+        "Python",
+        "C++",
+        "C",
+        "JavaScript",
+        "HTML",
+        "CSS",
+        "Ruby",
+        "SQL",
+        "Next.js",
+        "Git",
+        "Linux",
+        "Ruby on Rails",
+        "GitHub",
+        "React",
+        "FastAPI",
+        "Docker",
+        "Bootstrap",
+        "Flask",
+        "BeautifulSoup",
+        "Turtle Graphics",
+        "Selenium"
+    ],
+    "soft_skills": [],
+    "certifications": [],
+    "languages": [],
+    "awards": [],
+    "activities": [
+        {
+            "organization": "National Society for Black Engineers",
+            "role": "Member",
+            "start_date": "2024-01",
+            "end_date": null
+        },
+        {
+            "organization": "NYU OSIRIS LAB",
+            "role": "Member",
+            "start_date": "2024-09",
+            "end_date": null
+        }
+    ]
+}

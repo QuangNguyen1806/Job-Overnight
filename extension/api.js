@@ -1,20 +1,24 @@
 const API_BASE_URL = "http://localhost:8000";
 
+
 async function apiRequest(path, method = "GET", body = null) {
-    const { userId } = await chrome.storage.local.get("userId");
+    const { accessToken } =
+        await chrome.storage.session.get("accessToken");
 
-    if (!userId) {
-        throw new Error("User ID has not been configured.");
+    if (!accessToken) {
+        throw new Error(
+            "Sign in to Job-Overnight using the extension."
+        );
     }
-
-    const headers = {
-        "Content-Type": "application/json",
-        "X-User-ID": userId
-    };
 
     const response = await fetch(`${API_BASE_URL}${path}`, {
         method,
-        headers,
+
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${accessToken}`
+        },
+
         ...(body !== null && {
             body: JSON.stringify(body)
         })
@@ -22,21 +26,31 @@ async function apiRequest(path, method = "GET", body = null) {
 
     const data = await response.json().catch(() => null);
 
+    if (response.status === 401) {
+        await chrome.storage.session.remove("accessToken");
+
+        throw new Error(
+            "Your session has expired. Please sign in again."
+        );
+    }
+
     if (!response.ok) {
         const detail = data?.detail;
 
         throw new Error(
             typeof detail === "string"
                 ? detail
-                : detail
-                    ? JSON.stringify(detail)
-                    : `API request failed: ${response.status}`
+                : detail?.message
+                    || (
+                        detail
+                            ? JSON.stringify(detail)
+                            : `API request failed: ${response.status}`
+                    )
         );
     }
 
     return data;
 }
-
 
 export async function prepareApplication(listingId) {
     return apiRequest(

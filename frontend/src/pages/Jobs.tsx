@@ -1,16 +1,26 @@
 import { useState, type FormEvent } from 'react'
 import { useDesk } from '../state/DeskState'
+import JobEvaluationForm from '../components/JobEvaluationForm'
 
 export default function Jobs() {
-  const { comparison, compare } = useDesk()
+  const {
+    resume,
+    comparison,
+    compare,
+    resumeBusy,
+    resumeError,
+  } = useDesk()
   const [message, setMessage] = useState<string | null>(null)
-  const [posting, setPosting] = useState(
-    'Product engineer. Required: TypeScript, React, SQL, and Go. Kubernetes is preferred for the platform work.',
-  )
+  const [posting, setPosting] = useState('')
 
-  function onSubmit(event: FormEvent) {
+  async function onSubmit(event: FormEvent) {
     event.preventDefault()
-    setMessage(compare(posting))
+
+    setMessage('Comparing resume against job requirements...')
+
+    const error = await compare(posting)
+
+    setMessage(error ?? 'Comparison completed.')
   }
 
   return (
@@ -20,16 +30,33 @@ export default function Jobs() {
         Paste the posting. The comparison uses only skills written there and skills on the stored
         resume. It does not score the company, and it does not decide auto-apply.
       </p>
+      {!resume && !resumeBusy && !resumeError && (
+        <p className="notice notice-hold">
+          Upload your resume before comparing job requirements.
+        </p>
+      )}
 
+      {resumeError && (
+        <p className="notice notice-hold" role="alert">
+          {resumeError}
+        </p>
+      )}
       <form className="form" onSubmit={onSubmit}>
         <label>
           Job posting
           <textarea rows={6} value={posting} onChange={(event) => setPosting(event.target.value)} />
         </label>
         <div className="actions">
-          <button className="btn" type="submit">
-            Compare stored resume
-          </button>
+          <button className="btn" type="submit" disabled=
+          {  resumeBusy ||
+            !resume ||
+            !posting.trim()
+          }
+        >
+          {resumeBusy
+            ? 'Processing...'
+            : 'Compare stored resume'}
+        </button>
         </div>
       </form>
       {message ? <p className="notice">{message}</p> : null}
@@ -41,11 +68,11 @@ export default function Jobs() {
           <div className="facts">
             <div className="fact">
               <span>Overall</span>
-              <strong>{comparison.overall_score}</strong>
+              <strong>{comparison.required_score ?? '—'}</strong>
             </div>
             <div className="fact">
               <span>Required</span>
-              <strong>{comparison.required_score}</strong>
+              <strong>{comparison.required_score ?? '—'}</strong>
             </div>
             <div className="fact">
               <span>Preferred</span>
@@ -78,7 +105,35 @@ export default function Jobs() {
               </ul>
             </>
           ) : null}
+          {comparison.partially_matched_requirements.length > 0 && (
+            <>
+              <h3>Partially matched requirements</h3>
+              <ul>
+                {comparison.partially_matched_requirements.map(
+                  (item, index) => (
+                    <li key={index}>
+                      {item.requirement}. {item.explanation}
+                    </li>
+                  )
+                )}
+              </ul>
+            </>
+          )}
 
+          {comparison.unassessed_requirements.length > 0 && (
+            <>
+              <h3>Requirements that could not be assessed</h3>
+              <ul>
+                {comparison.unassessed_requirements.map(
+                  (item, index) => (
+                    <li key={index}>
+                      {item.requirement}. {item.explanation}
+                    </li>
+                  )
+                )}
+              </ul>
+            </>
+          )}
           {comparison.skill_gaps.length > 0 ? (
             <>
               <h3>Skill gaps</h3>
@@ -93,6 +148,9 @@ export default function Jobs() {
           ) : null}
         </section>
       ) : null}
+
+      <JobEvaluationForm />
+
     </article>
   )
 }

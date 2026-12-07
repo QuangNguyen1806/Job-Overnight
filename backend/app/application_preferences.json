@@ -1,0 +1,122 @@
+{
+  "test_data": true,
+  "preferred_job_titles": [
+    "Software Engineer",
+    "Backend Engineer",
+    "Full Stack Developer",
+    "Cybersecurity Engineer"
+  ],
+  "preferred_employment_types": [
+    "Full-time",
+    "Internship"
+  ],
+  "preferred_locations": [
+    "New York",
+    "New Jersey",
+    "Remote"
+  ],
+  "work_arrangement": {
+    "remote": true,
+    "hybrid": true,
+    "on_site": true,
+    "willing_to_relocate": true,
+    "local_to_nyc": true,
+    "able_to_commute": true,
+    "willing_to_travel": true,
+    "max_travel_percentage": 25
+  },
+  "work_authorization": {
+    "country": "United States",
+    "legally_authorized_to_work": true,
+    "requires_sponsorship_now": false,
+    "requires_sponsorship_in_future": true,
+    "visa_status": "F-1 OPT",
+    "visa_expires": "2027-05-31",
+    "confirmed_at": "2026-12-01"
+  },
+  "compensation": {
+    "currency": "USD",
+    "desired_annual_salary": 95000,
+    "minimum_annual_salary": 80000,
+    "salary_negotiable": true
+  },
+  "availability": {
+    "available_start_date": "2027-06-01",
+    "start_date_flexible": true,
+    "notice_period": "Two weeks",
+    "available_full_time": true,
+    "available_part_time": true
+  },
+  "contact": {
+    "preferred_contact_method": "Email",
+    "best_time_to_contact": "Weekdays 9am-5pm ET",
+    "text_messages_ok": true,
+    "phone_type": "Mobile"
+  },
+  "application_source": {
+    "source": "Job Board",
+    "source_details": "LinkedIn",
+    "referred_by_employee": false,
+    "referral_name": null
+  },
+  "employer_history": {
+    "company": "The New York Times",
+    "previously_employed": false,
+    "previous_affiliate": null,
+    "previously_interviewed": false,
+    "previously_interviewed_within_past_year": false,
+    "has_relatives_at_company": false,
+    "relative_name": null,
+    "relative_relationship": null
+  },
+  "background": {
+    "took_sat": false,
+    "took_act": false,
+    "took_gre": false,
+    "has_graduate_degree": false,
+    "has_doctorate": false,
+    "security_clearance": "none",
+    "can_perform_essential_functions": true,
+    "has_drivers_license": true,
+    "years_experience_by_skill": {
+      "Python": 2,
+      "JavaScript": 2,
+      "React": 2,
+      "SQL": 1
+    }
+  },
+  "legal": {
+    "has_restrictive_covenants": false,
+    "has_contractual_obligations": false,
+    "can_provide_agreement": null,
+    "certifies_application_accuracy": null
+  },
+  "qualifications": {
+    "meets_basic_qualifications": null,
+    "years_of_professional_experience": 1,
+    "highest_education_level": "Bachelor’s Degree",
+    "currently_enrolled": true
+  },
+  "additional_information": {
+    "portfolio_password": null,
+    "preferred_contact_method": "Email",
+    "cover_letter_available": true,
+    "cover_letter_template": "I am a Computer Science student at New York University with hands-on experience building REST APIs and full-stack web applications. I am excited about this opportunity to contribute and keep learning.",
+    "references_available": true,
+    "references": [
+      {
+        "name": "Jane Example",
+        "relationship": "Internship supervisor",
+        "email": "jane.example@example.com"
+      }
+    ],
+    "over_18": true
+  },
+  "demographics": {
+    "gender": "Prefer not to answer",
+    "ethnicity": "Prefer not to answer",
+    "hispanic_or_latino": "Prefer not to answer",
+    "veteran_status": "Prefer not to answer",
+    "disability_status": "Prefer not to answer"
+  }
+}
