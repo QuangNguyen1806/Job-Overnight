@@ -1,6 +1,8 @@
 
 import { apiRequest, ApiError } from './client'
 
+import type { SupplementalForm } from '../types/applicationPreferences'
+
 import type {
   ResumeProfile,
   StoredResume,
@@ -10,6 +12,12 @@ import type {
 } from '../types/resume'
 
 const BASE = '/api/resume'
+
+export function getSupplementalQuestions() {
+  return apiRequest<SupplementalForm>(
+    `${BASE}/profile/supplemental-questions`,
+  )
+}
 
 export async function getResume(
   signal?: AbortSignal
