@@ -2,6 +2,7 @@ import os
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 
 from app.routers.resume_routes import router as resume_router
 from app.routers.checkin_routes import router as checkin_router
@@ -50,6 +51,12 @@ if os.getenv("ENABLE_APPLICATION_ROUTES") == "1":
     )
 
     app.include_router(application_router)
+
+
+@app.get("/", include_in_schema=False)
+def root():
+    # The API has no home page; send browsers to the interactive docs.
+    return RedirectResponse(url="/docs")
 
 
 @app.get("/health")

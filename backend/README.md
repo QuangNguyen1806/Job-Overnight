@@ -7,7 +7,7 @@ Run these from `backend/`:
 ```bash
 docker compose -f ../docker-compose.yml up -d --wait
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r ../requirements.txt
 alembic upgrade head
 python -m pytest
 ```
