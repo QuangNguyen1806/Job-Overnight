@@ -13,7 +13,7 @@ from fastapi import (
     File,
     Response
 )
-
+import unicodedata
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -125,7 +125,10 @@ def sync_profile(
         db.add(profile)
 
     if text is not None:
-        profile.resume_text = text
+        profile.resume_text = unicodedata.normalize(
+            "NFC",
+            text.replace("\x00", "")
+        )
 
     profile.extracted_data = data
 

@@ -6,6 +6,8 @@ import type {
 import './evaluation.css'
 import StartAutofill from './StartAutofill'
 
+import ResumeTailoring from './ResumeTailoring'
+
 interface Props {
   result: JobEvaluationResult
 }
@@ -268,11 +270,17 @@ export default function MatchEvaluation({
 
       <h3>Evaluation explanation</h3>
 
-      <p className="prose">
+        <p className="prose">
         {match.explanation}
-      </p>
+        </p>
 
-      <div className="actions">
+        <ResumeTailoring
+        key={listing.listing_id}
+        listingId={listing.listing_id}
+        jobTitle={listing.title}
+        />
+
+    <div className="actions">
 
         {listing.application_url && (
           <a
