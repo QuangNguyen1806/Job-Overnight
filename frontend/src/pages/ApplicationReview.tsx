@@ -1,8 +1,10 @@
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
 import {
+  confirmBlockReason,
+  confirmSubmission,
   getApplicationDetails,
   getApplicationFields,
 } from '../api/applicationTracking'
@@ -56,6 +58,16 @@ export default function ApplicationReview() {
   const [reviewOnly, setReviewOnly] =
     useState(false)
 
+  const [confirming, setConfirming] = useState(false)
+
+  const [confirmNotice, setConfirmNotice] = useState<{
+    text: string
+    error: boolean
+  } | null>(null)
+
+  const confirmGeneration = useRef(0)
+  const confirmLock = useRef(false)
+
 
   useEffect(() => {
     let active = true
@@ -105,6 +117,53 @@ export default function ApplicationReview() {
     }
   }, [id, refresh])
 
+  useEffect(() => {
+    confirmGeneration.current += 1
+    confirmLock.current = false
+    setConfirming(false)
+    setConfirmNotice(null)
+  }, [id])
+
+
+  async function onConfirm() {
+    if (!id || confirmLock.current) return
+
+    const applicationId = id
+    const generation = confirmGeneration.current
+    confirmLock.current = true
+    setConfirming(true)
+    setConfirmNotice(null)
+
+    try {
+      const result = await confirmSubmission(applicationId)
+
+      if (generation !== confirmGeneration.current) return
+
+      setConfirmNotice({
+        text:
+          result.message ??
+          'Manual submission confirmed successfully. Your follow-up check-in is scheduled.',
+        error: false,
+      })
+      setRefresh((value) => value + 1)
+    } catch (err) {
+      if (generation !== confirmGeneration.current) return
+
+      setConfirmNotice({
+        text:
+          err instanceof Error
+            ? err.message
+            : 'Unable to confirm submission.',
+        error: true,
+      })
+    } finally {
+      if (generation === confirmGeneration.current) {
+        confirmLock.current = false
+        setConfirming(false)
+      }
+    }
+  }
+
 
   const visibleFields = reviewOnly
     ? fields.filter(
@@ -119,6 +178,10 @@ export default function ApplicationReview() {
       )
     : fields
 
+  const confirmBlock = application
+    ? confirmBlockReason(application)
+    : null
+
 
   return (
     <article className="sheet">
@@ -126,6 +189,19 @@ export default function ApplicationReview() {
       <Link className="back" to="/applications">
         Back to applications
       </Link>
+
+      {confirmNotice && (
+        <p
+          className={
+            confirmNotice.error
+              ? 'notice notice-hold'
+              : 'notice'
+          }
+          role={confirmNotice.error ? 'alert' : 'status'}
+        >
+          {confirmNotice.text}
+        </p>
+      )}
 
       {loading && <p>Loading application...</p>}
 
@@ -407,11 +483,36 @@ export default function ApplicationReview() {
 
             <p className="notice">
               Saving autofill results does not
-              submit your application. Review
-              your answers on the employer's
-              website before submitting.
+              submit your application. Submit it
+              on the employer site, then confirm
+              it here.
             </p>
 
+          )}
+
+          {application.submission_status !==
+            'submitted' &&
+            confirmBlock && (
+            <p className="notice notice-hold">
+              {confirmBlock}
+            </p>
+          )}
+
+          {application.submission_status !==
+            'submitted' &&
+            !confirmBlock && (
+            <div className="actions">
+              <button
+                className="btn"
+                type="button"
+                disabled={confirming}
+                onClick={() => void onConfirm()}
+              >
+                {confirming
+                  ? 'Confirming...'
+                  : 'Confirm I submitted this'}
+              </button>
+            </div>
           )}
 
         </>
