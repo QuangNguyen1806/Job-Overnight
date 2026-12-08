@@ -83,7 +83,10 @@ export default function MatchEvaluation({
         <div className="fact">
           <span>Resume score</span>
           <strong>
-            {formatScore(match.resume_score)}
+            {match.resume_score === null &&
+            listing.required_skills.length === 0
+              ? 'No skills listed'
+              : formatScore(match.resume_score)}
           </strong>
         </div>
 
