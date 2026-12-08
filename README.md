@@ -157,9 +157,9 @@ More detail: [`backend/README.md`](backend/README.md)
 
 ---
 
-## Branches and integration
+## Branches
 
-Active integration work often lands on `integration/full_integration`. Default development branch on the remote may be `setup/backend-structure`. Check open pull requests before picking a base branch to run or merge.
+**`main`** tracks the latest integrated stack (same tip as `integration/full_integration`). Clone and branch from `main` for day-to-day work. The older `setup/backend-structure` branch may lag behind; prefer `main` unless a course handout names another branch.
 
 ---
 
