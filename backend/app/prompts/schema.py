@@ -441,3 +441,27 @@ class TailoredResumeResponse(BaseModel):
         description="Original resume lines, copied verbatim, that are "
                     "most relevant to the job."
     )
+
+
+# ==================================================
+# COMPANY SCORE
+# ==================================================
+
+class CompanyCategoryScores(BaseModel):
+    # None when there is nothing to judge that category on.
+    culture: int | None = Field(ge=0, le=100)
+    compensation_benefits: int | None = Field(ge=0, le=100)
+    work_life_balance: int | None = Field(ge=0, le=100)
+    career_growth: int | None = Field(ge=0, le=100)
+    stability_reputation: int | None = Field(ge=0, le=100)
+
+
+class CompanyScoreResponse(BaseModel):
+    company_score: int | None = Field(
+        ge=0, le=100,
+        description="Overall 0-100 score, or null when there is too little information to judge."
+    )
+    confidence: Literal["low", "medium", "high"]
+    categories: CompanyCategoryScores
+    summary: str
+    concerns: list[str]
