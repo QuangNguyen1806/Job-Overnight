@@ -29,8 +29,8 @@ class CriteriaIn(BaseModel):
     )
 
     minimum_match_score: int = Field(
-        default=75,
-        ge=75,
+        default=50,
+        ge=50,
         le=100,
     )
 

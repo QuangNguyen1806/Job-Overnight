@@ -43,9 +43,19 @@ export default function StartAutofill({
   const [manual, setManual] = useState(false)
 
 
+  const laborAllowed =
+    labor?.compliant === true ||
+    (
+      labor?.compliant === null &&
+      (
+        labor?.status === 'no_matching_records' ||
+        labor?.status === 'no_recent_records'
+      )
+    )
+
   const automaticallyEligible =
     evaluation.auto_apply_eligible === true &&
-    labor?.compliant === true
+    laborAllowed
 
   const rejected =
     evaluation.auto_apply_eligible === false ||

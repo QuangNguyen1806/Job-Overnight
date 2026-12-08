@@ -4,6 +4,7 @@ from app.models.company import Company
 from app.models.evaluation_result import EvaluationResult
 from app.models.job_application import JobApplication
 from app.models.job_listing import JobListing
+from app.models.labor_lookup import LaborLookup
 from app.models.match_criteria import MatchCriteria
 from app.models.skill_recommendation import SkillRecommendation
 from app.models.user import User
@@ -16,6 +17,7 @@ __all__ = [
     "EvaluationResult",
     "JobApplication",
     "JobListing",
+    "LaborLookup",
     "MatchCriteria",
     "SkillRecommendation",
     "User",

@@ -50,7 +50,9 @@ export default function MatchEvaluation({
       : 'Review required'
 
   const laborLabel =
-    labor?.compliant === true
+    labor?.status === 'no_matching_records'
+      ? 'No matching employer records'
+      : labor?.compliant === true
       ? 'No recorded recent violations'
       : labor?.compliant === false
         ? 'Recorded violations found'
@@ -238,6 +240,15 @@ export default function MatchEvaluation({
         <p className="notice">
           Insufficient company information
           is available to calculate a company score.
+        </p>
+      )}
+
+      {company.score_source === 'ai_estimate' && (
+        <p className="notice">
+          No employee reviews yet: this score is an AI estimate from the
+          job listing and public information about the company
+          {company.confidence ? ` (${company.confidence} confidence)` : ''}.
+          Check it against other sources before relying on it.
         </p>
       )}
 

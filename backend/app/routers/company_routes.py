@@ -4,6 +4,7 @@ from sqlalchemy import select
 from app.database import get_db
 from app.services.company_evaluation_service import CompanyEvaluationService
 from app.services.labor_compliance_provider import labor_provider_from_env
+from app.prompts.company_score_prompt import ai_company_scorer
 from app.models import UserProfile, MatchCriteria, JobListing
 from app.routers.integration_auth import (
     current_user_id,
@@ -18,7 +19,7 @@ def load_context(db,user_id,listing_id,require_criteria=True):
     return profile,listing,criteria
 
 router=APIRouter(tags=['companies'])
-company_service=CompanyEvaluationService(labor_provider=labor_provider_from_env())
+company_service=CompanyEvaluationService(labor_provider=labor_provider_from_env(),ai_scorer=ai_company_scorer)
 
 
 @router.get('/users/{user_id}/listings/{listing_id}/company-evaluation')

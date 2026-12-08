@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { tailorResume } from '../api/resume'
 import type { TailoredResume } from '../types/resume'
-import { jsPDF } from 'jspdf'
+import { buildResumePdf } from '../utils/resumePdf'
 
 interface Props {
   listingId: string
@@ -79,47 +79,7 @@ export default function ResumeTailoring({
         setMessage(null)
 
         try {
-            const doc = new jsPDF({
-            orientation: 'portrait',
-            unit: 'mm',
-            format: 'letter',
-            })
-
-            const margin = 15
-            const pageWidth = doc.internal.pageSize.getWidth()
-            const pageHeight = doc.internal.pageSize.getHeight()
-
-            const availableWidth = pageWidth - margin * 2
-            const lineHeight = 4.5
-
-            doc.setFont('helvetica', 'normal')
-            doc.setFontSize(10)
-
-            // Clean characters that may cause PDF rendering issues.
-            const cleanText = resumeText
-            .replace(/\u0000/g, '')
-            .replace(/\uf0b7/g, '•')
-            .replace(/[‘’]/g, "'")
-            .replace(/[“”]/g, '"')
-            .replace(/[–—]/g, '-')
-
-            const lines: string[] = doc.splitTextToSize(
-            cleanText,
-            availableWidth,
-            )
-
-            let y = margin
-
-            for (const line of lines) {
-            if (y > pageHeight - margin) {
-                doc.addPage()
-                y = margin
-            }
-
-            doc.text(line, margin, y)
-
-            y += lineHeight
-            }
+            const doc = buildResumePdf(resumeText)
 
             const safeTitle = jobTitle
             .replace(/[^a-zA-Z0-9]+/g, '_')

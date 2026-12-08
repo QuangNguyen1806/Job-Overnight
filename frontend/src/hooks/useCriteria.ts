@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 
+import { ApiError } from '../api/client'
 import {
   getCriteria,
   updateCriteria,
@@ -33,6 +34,11 @@ export function useCriteria() {
       const data = await getCriteria()
       setCriteria(data)
     } catch (err) {
+      // 404 means this user has not saved preferences yet: show the empty form, not an error.
+      if (err instanceof ApiError && err.status === 404) {
+        setCriteria(null)
+        return
+      }
       setError(
         err instanceof Error
           ? err.message

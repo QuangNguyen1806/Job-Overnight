@@ -26,6 +26,8 @@ export interface LaborEvaluation {
 
 export interface CompanyEvaluation {
   company_score: number | null
+  score_source?: 'reviews' | 'ai_estimate' | null
+  confidence?: 'low' | 'medium' | 'high' | null
   breakdown: Record<string, number>
   status: string
   labor: LaborEvaluation | null

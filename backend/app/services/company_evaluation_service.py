@@ -1,9 +1,26 @@
 from datetime import datetime, timedelta, timezone
 import json
 
+import logging
+
+logger = logging.getLogger(__name__)
+
+
+def ai_result(response):
+    """Turns a CompanyScoreResponse (or an equivalent dict) into the fields evaluateCompany returns."""
+    data = response.model_dump() if hasattr(response, 'model_dump') else dict(response)
+    score = data.get('company_score')
+    if type(score) is not int or not 0 <= score <= 100:
+        score = None
+    categories = {k: v for k, v in (data.get('categories') or {}).items() if type(v) is int}
+    return score, categories, data.get('confidence'), data.get('summary'), list(data.get('concerns') or [])
+
+
 class CompanyEvaluationService:
-    def __init__(self, review_provider=None, labor_provider=None, summarizer=None):
+    def __init__(self, review_provider=None, labor_provider=None, summarizer=None, ai_scorer=None):
+        # ai_scorer(company, user_preferences) -> CompanyScoreResponse; used when there are too few reviews.
         self.review_provider, self.labor_provider, self.summarizer = review_provider, labor_provider, summarizer
+        self.ai_scorer = ai_scorer
         self.cache = {}
 
     def analyzeReviews(self, company_reviews):
@@ -37,7 +54,22 @@ class CompanyEvaluationService:
             reviews = self.review_provider(company) if self.review_provider else company.employee_reviews or []
             labor = self.labor_provider(company) if self.labor_provider else None
             score, breakdown = self.calculateAlignmentScore(SimpleNamespace(employee_reviews=reviews), user_preferences)
-            result = dict(company_score=score, breakdown=breakdown, status='Insufficient Data' if score is None else 'Scored', labor=labor, summary=self.summarizer(reviews) if self.summarizer else None, warnings=[k for k,v in breakdown.items() if v is not None and v<60])
+            result = dict(company_score=score, score_source='reviews' if score is not None else None, breakdown=breakdown, status='Insufficient Data' if score is None else 'Scored', labor=labor, summary=self.summarizer(reviews) if self.summarizer else None, warnings=[k for k,v in breakdown.items() if v is not None and v<60])
+            # Without enough reviews, ask the AI model for an estimate. The DOL labor record is
+            # reported separately (it feeds the auto-apply compliance check), not scored here.
+            if score is None and self.ai_scorer:
+                try:
+                    estimate, categories, confidence, summary, concerns = ai_result(self.ai_scorer(company, user_preferences))
+                except Exception:
+                    logger.exception('AI company score failed')
+                    result['warnings'].append('AI company score unavailable')
+                    # Not cached, so the next evaluation tries again.
+                    return result
+                result.update(score_source='ai_estimate' if estimate is not None else None, confidence=confidence,
+                              summary=summary or result['summary'],
+                              warnings=[k for k, v in categories.items() if v < 60] + concerns)
+                if estimate is not None:
+                    result.update(company_score=estimate, breakdown=categories, status='Scored (AI estimate)')
         except Exception:
             return dict(company_score=None, status='Unavailable', labor=None, breakdown={}, summary=None, warnings=['Provider or review data unavailable'])
         self.cache[key]=(now,result)

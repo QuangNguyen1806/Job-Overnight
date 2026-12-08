@@ -67,7 +67,7 @@ class MatchEvaluationService:
 
     def checkThreshold(self,evaluation_result,criteria):
         score=evaluation_result['match_score']
-        if evaluation_result['failed_criteria'] or (score is not None and score<max(75,criteria.minimum_match_score or 75)): return False
+        if evaluation_result['failed_criteria'] or (score is not None and score<max(50, criteria.minimum_match_score or 50)): return False
         if score is None or evaluation_result['unknown_criteria']: return None
         return True
 
@@ -91,11 +91,21 @@ class MatchEvaluationService:
             else None
         )
 
+        labor_status = (
+            labor.get("status")
+            if isinstance(labor, dict)
+            else None
+        )
+
         if compliant is False:
             failed.append('labor compliance')
 
-        elif compliant is not True:
+        elif compliant is not True and labor_status not in (
+            "no_matching_records",
+            "no_recent_records",
+        ):
             unknown.append('labor compliance')
+
         location,title,description=(getattr(job_listing,k,None) for k in ('location','title','description'))
         required=normalized(job_listing.required_skills)
         evidence={'state':getattr(job_listing.company,'state',None),'salary':job_listing.salary,'location':location,'title':title,

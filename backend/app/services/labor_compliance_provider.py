@@ -5,7 +5,7 @@ from datetime import date, timedelta
 import httpx
 
 WHD_ENFORCEMENT_URL = "https://apiprod.dol.gov/v4/get/WHD/enforcement/json"
-FIELDS = "case_id,legal_name,trade_nm,st_cd,findings_start_date,findings_end_date,case_violtn_cnt,bw_atp_amt"
+FIELDS = "case_id,legal_name,trade_nm,st_cd,findings_start_date,findings_end_date,case_violtn_cnt,bw_atp_amt,cmp_assd"
 
 
 class DolLaborProvider:
@@ -38,6 +38,9 @@ class DolLaborProvider:
             "filter_object": json.dumps({"and": filters}),
         })
         response.raise_for_status()
+        # The API answers 204 with an empty body when no case matches the filter.
+        if response.status_code == 204 or not response.content.strip():
+            return []
         body = response.json()
         rows = body.get("data", []) if isinstance(body, dict) else body
         if not isinstance(rows, list):
@@ -48,7 +51,7 @@ class DolLaborProvider:
         try:
             rows = self._query(company)
         except Exception:
-            return {"compliant": None, "source": "DOL WHD", "detail": "Lookup failed"}
+            return {"compliant": None, "source": "DOL WHD", "status": "unavailable", "detail": "Lookup failed"}
         since = (date.today() - timedelta(days=365 * self.lookback_years)).isoformat()
         violations, undated = [], []
         for row in rows:
@@ -62,12 +65,22 @@ class DolLaborProvider:
                 violations.append(row)
         # Violations with no date at all cannot be placed in the window, so they mean review.
         compliant = False if violations else None if undated else True
+        status = ("violations_found" if violations else "insufficient_data" if undated
+                  else "no_matching_records" if not rows else "no_recorded_recent_violations")
+
+        def total(field):
+            return sum(float(row.get(field) or 0) for row in violations)
+
         return {
             "compliant": compliant,
             "source": "DOL WHD",
+            "status": status,
+            "lookback_years": self.lookback_years,
             "cases_checked": len(rows),
             "violation_cases": [row.get("case_id") for row in violations],
-            "back_wages": round(sum(float(row.get("bw_atp_amt") or 0) for row in violations), 2),
+            "total_violations": int(total("case_violtn_cnt")),
+            "back_wages": round(total("bw_atp_amt"), 2),
+            "penalties": round(total("cmp_assd"), 2),
         }
 
 
@@ -128,7 +141,15 @@ def labor_provider_from_env():
 
     if provider == "api":
         key = os.getenv("DOL_API_KEY")
-        return DolLaborProvider(key) if key else None
+        if not key:
+            return None
+        api = DolLaborProvider(key, lookback_years=int(os.getenv("LABOR_LOOKBACK_YEARS", "5")))
+        # Each company is asked about at most once per LABOR_CACHE_DAYS; 0 turns the cache off.
+        cache_days = float(os.getenv("LABOR_CACHE_DAYS", "7"))
+        if cache_days <= 0:
+            return api
+        from app.services.labor_lookup_cache import CachedLaborProvider
+        return CachedLaborProvider(api, max_age=timedelta(days=cache_days))
 
     raise ValueError(
         f"Unsupported labor provider: {provider}"

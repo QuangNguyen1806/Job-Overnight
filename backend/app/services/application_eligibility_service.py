@@ -98,8 +98,8 @@ def get_application_assessment(
         "labor_compliant": labor_compliant,
 
         "minimum_match_score": max(
-            75,
-            criteria.minimum_match_score or 75
+            50,
+            criteria.minimum_match_score or 50
         ),
 
         "user_id": str(user_id),
@@ -137,19 +137,28 @@ def assessment_hash(assessment: dict) -> str:
 
 
 def is_automatically_eligible(assessment: dict) -> bool:
-    """
-    Preserve strict automatic eligibility requirements.
-    """
 
     result = assessment["evaluation"]
 
+    labor = assessment.get("labor") or {}
+
+    labor_compliant = assessment["labor_compliant"]
+
+    labor_allowed = (
+        labor_compliant is True
+        or (
+            labor_compliant is None
+            and labor.get("status") in (
+                "no_matching_records",
+                "no_recent_records",
+            )
+        )
+    )
+
     return (
         result.get("auto_apply_eligible") is True
-
-        and assessment["labor_compliant"] is True
-
+        and labor_allowed
         and not result.get("failed_criteria")
-
         and not result.get("unknown_criteria")
     )
 
