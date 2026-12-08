@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from app.prompts.resume_prompt import extract_ai_details
+from app.services.resume_tailoring_service import _clean_resume_text
 from app.prompts.schema import Resume
 
 
@@ -64,6 +65,7 @@ class ResumeExtractionService:
                 .replace("\x00", "")
                 .replace("\uf0b7", "•")
         )
+        text = _clean_resume_text(text)
 
         if not text.strip():
             raise ValueError(

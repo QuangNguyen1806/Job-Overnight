@@ -77,3 +77,12 @@ def test_job_listing_serialization_accepts_dict_and_object():
     expected = {'title': 'Dev', 'description': None, 'required_skills': ['Python'], 'location': None}
     assert resume_tailoring_prompt.serialize_job_listing({'title': 'Dev', 'required_skills': ['Python']}) == expected
     assert resume_tailoring_prompt.serialize_job_listing(N(title='Dev', required_skills=['Python'])) == expected
+
+
+def test_pdf_icon_junk_is_cleaned_and_tidied_lines_pass():
+    resume = 'Jane Doe\n\x83 +1 (914) 555-0100 # jane@x.com  ï linkedin.com/in/jane § github.com/jane\nBuilt a Python ETL project'
+    tailored = 'Jane Doe\n+1 (914) 555-0100 | jane@x.com | linkedin.com/in/jane | github.com/jane\nBuilt a Python ETL project'
+    result = ResumeTailoringService(lambda *_: tailored).generateTailoredResume(N(resume_text=resume), JOB)
+    assert result['tailored_resume'] == tailored
+    with pytest.raises(ValueError):
+        ResumeTailoringService(lambda *_: 'Jane Doe\n+1 (914) 555-0100 | jane@x.com | PhD').generateTailoredResume(N(resume_text=resume), JOB)
