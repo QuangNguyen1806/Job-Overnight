@@ -142,7 +142,7 @@ def generate_json(prompt, schema):
                 extra_body={
                     "provider": {
                         "require_parameters": strict,
-                        "data_collection": "deny"
+                        "data_collection": "allow"
                     }
                 }
             )

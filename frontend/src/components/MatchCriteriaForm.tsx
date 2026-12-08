@@ -80,7 +80,7 @@ export default function MatchCriteriaForm() {
     useState('')
 
   const [minimumScore, setMinimumScore] =
-    useState(75)
+    useState(50)
 
   const [arrangements, setArrangements] =
     useState<string[]>([])
@@ -112,7 +112,7 @@ export default function MatchCriteriaForm() {
     )
 
     setMinimumScore(
-      criteria.minimum_match_score ?? 75,
+      criteria.minimum_match_score ?? 50,
     )
 
     const requirements =
@@ -154,11 +154,11 @@ export default function MatchCriteriaForm() {
 
     if (
       !Number.isInteger(minimumScore) ||
-      minimumScore < 75 ||
+      minimumScore < 50 ||
       minimumScore > 100
     ) {
       setValidationError(
-        'Minimum match score must be between 75 and 100.',
+        'Minimum match score must be between 50 and 100.',
       )
       return
     }
@@ -324,7 +324,7 @@ export default function MatchCriteriaForm() {
           <input
             id="minimum-match-score"
             type="range"
-            min={75}
+            min={50}
             max={100}
             step={1}
             value={minimumScore}
@@ -336,7 +336,7 @@ export default function MatchCriteriaForm() {
           />
 
           <div className="criteria-range-labels">
-            <span>75%</span>
+            <span>50%</span>
             <span>100%</span>
           </div>
 

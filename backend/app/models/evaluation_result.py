@@ -16,7 +16,7 @@ class EvaluationResult(Base):
         CheckConstraint("resume_score BETWEEN 0 AND 100", name="resume_score_range"),
         CheckConstraint("company_score BETWEEN 0 AND 100", name="company_score_range"),
         CheckConstraint(
-            "auto_apply_eligible IS NOT TRUE OR COALESCE(match_score, 0) >= 75",
+            "auto_apply_eligible IS NOT TRUE OR COALESCE(match_score, 0) >= 50",
             name="eligible_needs_passing_score",
         ),
     )
