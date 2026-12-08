@@ -1,5 +1,6 @@
 
 import os
+import json
 import time
 import random
 
@@ -9,7 +10,8 @@ from pydantic import ValidationError
 from openai import (
     OpenAI,
     APIStatusError,
-    APIConnectionError
+    APIConnectionError,
+    NotFoundError
 )
 
 load_dotenv()
@@ -86,9 +88,37 @@ def generate_json(prompt, schema):
 
     json_schema = prepare_schema(schema)
 
+    # Strict schema output first. If no provider that keeps data private supports it
+    # (common for free models), ask for plain JSON with the schema in the prompt;
+    # model_validate_json below still rejects anything that does not match.
+    strict = True
+
     for attempt in range(max_retries):
 
         try:
+
+            if strict:
+                instructions = (
+                    "Return valid JSON matching the "
+                    "provided schema. Do not include "
+                    "markdown or additional commentary."
+                )
+                response_format = {
+                    "type": "json_schema",
+                    "json_schema": {
+                        "name": schema.__name__,
+                        "strict": True,
+                        "schema": json_schema
+                    }
+                }
+            else:
+                instructions = (
+                    "Return only valid JSON matching this "
+                    "JSON schema. Do not include markdown "
+                    "or additional commentary.\n"
+                    + json.dumps(json_schema)
+                )
+                response_format = {"type": "json_object"}
 
             response = client.chat.completions.create(
 
@@ -97,11 +127,7 @@ def generate_json(prompt, schema):
                 messages=[
                     {
                         "role": "system",
-                        "content": (
-                            "Return valid JSON matching the "
-                            "provided schema. Do not include "
-                            "markdown or additional commentary."
-                        )
+                        "content": instructions
                     },
                     {
                         "role": "user",
@@ -111,18 +137,11 @@ def generate_json(prompt, schema):
 
                 temperature=0.0,
 
-                response_format={
-                    "type": "json_schema",
-                    "json_schema": {
-                        "name": schema.__name__,
-                        "strict": True,
-                        "schema": json_schema
-                    }
-                },
+                response_format=response_format,
 
                 extra_body={
                     "provider": {
-                        "require_parameters": True,
+                        "require_parameters": strict,
                         "data_collection": "deny"
                     }
                 }
@@ -152,6 +171,17 @@ def generate_json(prompt, schema):
             print(f"Model used: {response.model}")
 
             return result
+
+        except NotFoundError as e:
+
+            # "No endpoints found that can handle the requested parameters":
+            # retry once without strict schema output.
+            if not strict or "requested parameters" not in str(e):
+                raise
+
+            print("No provider supports strict JSON schema output. Retrying with plain JSON...")
+
+            strict = False
 
         except APIStatusError as e:
 
