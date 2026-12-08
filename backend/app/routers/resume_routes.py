@@ -45,6 +45,13 @@ from app.schemas.resume_schema import (
     TailoredResumeOut
 )
 
+from app.schemas.application_preferences_schema import (
+    SupplementalFormOut,
+    SUPPLEMENTAL_FORM_SECTIONS,
+    load_questions_intro,
+    preferences_from_extracted,
+)
+
 
 logger = logging.getLogger(__name__)
 
@@ -130,6 +137,10 @@ def sync_profile(
             text.replace("\x00", "")
         )
 
+    if "application_preferences" in data:
+        validated = preferences_from_extracted(data)
+        data["application_preferences"] = validated
+
     profile.extracted_data = data
 
     profile.education = data.get("education", [])
@@ -213,6 +224,28 @@ def upload_profile(
                 path
             )["text"]
 
+        existing = db.scalar(
+            select(UserProfile).where(
+                UserProfile.user_id == user_id
+            )
+        )
+
+        if (
+            existing is not None
+            and existing.extracted_data
+            and isinstance(
+                existing.extracted_data.get(
+                    "application_preferences"
+                ),
+                dict,
+            )
+        ):
+            data["application_preferences"] = (
+                existing.extracted_data[
+                    "application_preferences"
+                ]
+            )
+
         profile = sync_profile(
             db=db,
             user_id=user_id,
@@ -237,6 +270,19 @@ def upload_profile(
 # ==========================================
 # GET STORED RESUME
 # ==========================================
+
+@router.get(
+    "/profile/supplemental-questions",
+    response_model=SupplementalFormOut,
+)
+def get_supplemental_questions(
+    user_id: UUID = Depends(current_user_id),
+):
+    return SupplementalFormOut(
+        intro=load_questions_intro(),
+        sections=SUPPLEMENTAL_FORM_SECTIONS,
+    )
+
 
 @router.get(
     "/profile",

@@ -71,7 +71,13 @@ class AutoFillService:
 
             user_profile = dict(profile.extracted_data)
 
-        user_profile["application_preferences"] = {}
+        from app.schemas.application_preferences_schema import (
+            preferences_from_extracted,
+        )
+
+        user_profile["application_preferences"] = (
+            preferences_from_extracted(profile.extracted_data or {})
+        )
 
         print("Resume profile retrieved from PostgreSQL.")
 

@@ -415,6 +415,27 @@ textarea {
   color: var(--hold);
 }
 
+.preferences-form {
+  margin-top: 2rem;
+}
+
+.preferences-section {
+  border: 0;
+  padding: 0;
+  margin: 1.5rem 0 0;
+  min-width: 0;
+}
+
+.preferences-section legend {
+  padding: 0;
+  margin-bottom: 0.5rem;
+}
+
+.preferences-section h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
 @media (max-width: 800px) {
   .desk {
     grid-template-columns: 1fr;

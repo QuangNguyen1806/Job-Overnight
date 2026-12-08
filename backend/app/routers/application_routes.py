@@ -44,6 +44,10 @@ from app.services.notification_service import NotificationService
 
 from app.routers.integration_auth import current_user_id
 
+from app.schemas.application_preferences_schema import (
+    preferences_from_extracted,
+)
+
 from app.services.auto_fill_service import AutoFillService
 
 from app.schemas.application_schema import (
@@ -445,7 +449,9 @@ def autofill_application(
         stored_profile.extracted_data
     )
 
-    profile["application_preferences"] = {}
+    profile["application_preferences"] = preferences_from_extracted(
+        stored_profile.extracted_data
+    )
 
     if not profile.get("name") and not profile.get("first_name"):
 
@@ -690,7 +696,9 @@ def getStoredProfile(user_id: UUID, db: Session):
 
     profile = dict(stored_profile.extracted_data)
 
-    profile["application_preferences"] = {}
+    profile["application_preferences"] = preferences_from_extracted(
+        stored_profile.extracted_data
+    )
 
     if not profile.get("name") and not profile.get("first_name"):
         raise HTTPException(

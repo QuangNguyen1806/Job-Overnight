@@ -6,6 +6,7 @@ import { useDesk } from '../state/DeskState'
 import { useAuth } from '../state/AuthState'
 
 import {
+  confirmBlockReason,
   getApplications,
   getApplicationSummary,
 } from '../api/applicationTracking'
@@ -117,8 +118,8 @@ export default function Home() {
 
   const waiting = applications.filter(
     (item) =>
-      item.status === 'pending_review' &&
-      item.submission_status === 'not_submitted',
+      item.submission_status === 'not_submitted' &&
+      confirmBlockReason(item) === null,
   )
 
   const sent = checkIns.filter(
