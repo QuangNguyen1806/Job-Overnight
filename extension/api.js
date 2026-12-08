@@ -1,4 +1,5 @@
-const API_BASE_URL = "http://localhost:8000";
+// Keep in step with AUTH_API_URL in auth.js and host_permissions in manifest.json.
+const API_BASE_URL = "https://job-overnight.onrender.com";
 
 
 async function apiRequest(path, method = "GET", body = null) {

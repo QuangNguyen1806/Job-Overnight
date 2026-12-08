@@ -18,7 +18,14 @@ DATABASE_URL = os.getenv(
 )
 
 
-engine = create_engine(DATABASE_URL)
+# Hosted databases (Render, Heroku, Neon...) give postgres:// or postgresql:// URLs, which
+# SQLAlchemy reads as psycopg2. This project uses psycopg 3, so name that driver.
+for prefix in ("postgres://", "postgresql://"):
+    if DATABASE_URL.startswith(prefix):
+        DATABASE_URL = "postgresql+psycopg://" + DATABASE_URL[len(prefix):]
+
+
+engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 
 SessionLocal = sessionmaker(engine)
 

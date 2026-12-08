@@ -1,4 +1,6 @@
-const AUTH_API_URL = "http://localhost:8000";
+// The backend the extension signs in to. Keep in step with API_BASE_URL in api.js and
+// host_permissions in manifest.json (use http://localhost:8000 for a local backend).
+const AUTH_API_URL = "https://job-overnight.onrender.com";
 
 async function loginExtension(email, password) {
 

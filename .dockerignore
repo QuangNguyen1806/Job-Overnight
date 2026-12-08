@@ -1,0 +1,11 @@
+# Only requirements.txt and backend/ go into the image.
+*
+!requirements.txt
+!backend/
+backend/.venv/
+backend/data/labor/
+**/__pycache__/
+**/*.pyc
+**/.pytest_cache/
+**/.env
+**/.env.*
