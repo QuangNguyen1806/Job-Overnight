@@ -2,6 +2,8 @@
 from pydantic import BaseModel, Field
 from typing import Literal
 
+from app.schemas.application_preferences_schema import ApplicationPreferences
+
 
 # ==================================================
 # STANDARDIZED TYPES
@@ -305,6 +307,11 @@ class Resume(BaseModel):
     awards: list[Award]
 
     activities: list[Activity]
+
+    # Answers to common application questions that are not on the resume.
+    application_preferences: ApplicationPreferences = Field(
+        default_factory=ApplicationPreferences,
+    )
 
 
 # ==================================================

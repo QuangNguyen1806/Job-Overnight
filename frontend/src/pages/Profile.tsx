@@ -6,7 +6,9 @@ import {
 
 import { checkPdf } from '../utils/checkPdf'
 import { useDesk } from '../state/DeskState'
+import ApplicationPreferencesForm from '../components/ApplicationPreferencesForm'
 import MatchCriteriaForm from '../components/MatchCriteriaForm'
+import { normalizeApplicationPreferences } from '../utils/applicationPreferences'
 import type {
   ResumeProfile,
   Experience,
@@ -37,6 +39,11 @@ function ResumeEditor({
   onSave: (profile: ResumeProfile) => Promise<string | null>
 }) {
   const [draft, setDraft] = useState(resume)
+  const [preferences, setPreferences] = useState(
+    normalizeApplicationPreferences(
+      resume.application_preferences,
+    ),
+  )
   const [skillsText, setSkillsText] = useState(
     resume.technical_skills.join(', ')
   )
@@ -85,10 +92,18 @@ function ResumeEditor({
     event.preventDefault()
     setMessage(null)
 
+    const portfolioDefault =
+      preferences.additional_information?.portfolio_url?.trim()
+
     const error = await onSave({
       ...draft,
       technical_skills: splitList(skillsText),
       soft_skills: splitList(softText),
+      application_preferences: preferences,
+      portfolio:
+        draft.portfolio?.trim() ||
+        portfolioDefault ||
+        draft.portfolio,
     })
 
     if (error) {
@@ -371,6 +386,12 @@ function ResumeEditor({
               </p>
             </section>
           ))}
+
+          <ApplicationPreferencesForm
+            value={preferences}
+            disabled={busy}
+            onChange={setPreferences}
+          />
 
           <div className="actions">
             <button className="btn" type="submit">

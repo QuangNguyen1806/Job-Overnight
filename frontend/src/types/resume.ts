@@ -1,3 +1,4 @@
+import type { ApplicationPreferences } from './applicationPreferences'
 
 export type DegreeLevel =
   | 'High School'
@@ -116,6 +117,7 @@ export interface ResumeProfile {
   languages: LanguageSkill[]
   awards: Award[]
   activities: Activity[]
+  application_preferences?: ApplicationPreferences
 }
 
 export interface StoredResume {
