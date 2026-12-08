@@ -6,6 +6,9 @@ from app.prompts import resume_tailoring_prompt
 from difflib import SequenceMatcher
 
 
+_JUNK = re.compile(r"[\x01-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\ue000-\uf8ff]")
+
+
 def _clean_resume_text(value: str) -> str:
 
     # Remove invisible null characters.
@@ -13,6 +16,9 @@ def _clean_resume_text(value: str) -> str:
 
     # Convert PDF-specific bullet characters.
     value = value.replace("\uf0b7", "•")
+
+    # Drop control characters and icon-font glyphs (private use area) from PDFs.
+    value = _JUNK.sub("", value)
 
     # Normalize Unicode representations.
     value = unicodedata.normalize("NFC", value)
@@ -41,10 +47,11 @@ def _normalize(value: str) -> str:
         "”": '"',
     }))
 
-    # Normalize whitespace.
-    value = re.sub(r"\s+", " ", value)
+    # Compare on ASCII letters and digits only, so icon glyphs that PDFs turn
+    # into symbols (# § ï) or punctuation the AI tidies don't fail a line.
+    value = re.sub(r"[^a-z0-9]+", " ", value.lower())
 
-    return value.strip().lower()
+    return value.strip()
 
 def _skill_pattern(skill):
     return r'(?<!\w)' + re.escape(skill) + r'(?!\w)'
@@ -149,8 +156,6 @@ class ResumeTailoringService:
                 print(f"Similarity: {similarity:.2%}")
 
             print("\n====================================")
-
-        return bool(tailored) and not invalid_lines
 
         return bool(tailored) and not invalid_lines
     def _format(self, original, job_listing):
