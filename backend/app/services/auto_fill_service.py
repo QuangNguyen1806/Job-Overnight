@@ -1,5 +1,6 @@
 import json
 import re
+from concurrent.futures import ThreadPoolExecutor, wait
 import phonenumbers
 from uuid import UUID
 from sqlalchemy import select
@@ -30,6 +31,11 @@ TYPEAHEAD_CAP = 100
 
 # Keep AI requests small and reliable
 AI_CHUNK_SIZE = 12
+# Batches sent to the AI model at the same time; free tiers allow only a few requests a minute.
+AI_MAX_PARALLEL = 4
+# Batches still running after this many seconds are dropped and their fields left for manual
+# review, so mapping finishes well inside the extension's ~5 minute limit.
+AI_DEADLINE_SECONDS = 90
 AI_MAX_OPTIONS = 60
 
 PROFILE_KEYS_FOR_AI = (
@@ -350,24 +356,46 @@ class AutoFillService:
 
         slim_profile = self.slimProfile(user_profile)
 
-        all_results = []
+        chunks = [
+            candidates[start:start + AI_CHUNK_SIZE]
+            for start in range(0, len(candidates), AI_CHUNK_SIZE)
+        ]
 
-        for start in range(0, len(candidates), AI_CHUNK_SIZE):
-
-            chunk = candidates[start:start + AI_CHUNK_SIZE]
-
+        def mapBatch(chunk):
             try:
                 response = generate_field_mapping(slim_profile, chunk)
 
             except Exception as error:
                 print(f"AI mapping failed for a batch: {error}")
-                continue
+                return []
 
             if response is None:
                 print("AI mapping returned no parsable response for a batch.")
-                continue
+                return []
 
-            all_results.extend(response.fields)
+            return response.fields
+
+        # Send up to AI_MAX_PARALLEL batches at once, so the wait is about the slowest
+        # batch instead of all of them added together.
+        pool = ThreadPoolExecutor(max_workers=min(AI_MAX_PARALLEL, len(chunks)))
+
+        try:
+            futures = [pool.submit(mapBatch, chunk) for chunk in chunks]
+            done, late = wait(futures, timeout=AI_DEADLINE_SECONDS)
+
+            if late:
+                print(f"AI mapping: {len(late)} batch(es) missed the deadline; their fields need manual review.")
+
+        finally:
+            # Do not wait for late batches; queued ones are cancelled.
+            pool.shutdown(wait=False, cancel_futures=True)
+
+        all_results = []
+
+        # Batches in their original order, so the result does not depend on timing.
+        for future in futures:
+            if future in done:
+                all_results.extend(future.result())
 
         return AutofillResponse(fields=all_results)
 
