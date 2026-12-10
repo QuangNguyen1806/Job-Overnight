@@ -1,13 +1,17 @@
 
 import {
+  useEffect,
   useState,
   type FormEvent,
 } from 'react'
 
+import { getSupplementalQuestions } from '../api/resume'
 import { checkPdf } from '../utils/checkPdf'
 import { useDesk } from '../state/DeskState'
+import { useCriteria } from '../hooks/useCriteria'
 import ApplicationPreferencesForm from '../components/ApplicationPreferencesForm'
 import MatchCriteriaForm from '../components/MatchCriteriaForm'
+import type { SupplementalForm } from '../types/applicationPreferences'
 import { normalizeApplicationPreferences } from '../utils/applicationPreferences'
 import type {
   ResumeProfile,
@@ -33,10 +37,12 @@ function ResumeEditor({
   resume,
   busy,
   onSave,
+  supplementalForm,
 }: {
   resume: ResumeProfile
   busy: boolean
   onSave: (profile: ResumeProfile) => Promise<string | null>
+  supplementalForm: SupplementalForm | null
 }) {
   const [draft, setDraft] = useState(resume)
   const [preferences, setPreferences] = useState(
@@ -391,6 +397,7 @@ function ResumeEditor({
             value={preferences}
             disabled={busy}
             onChange={setPreferences}
+            formSchema={supplementalForm}
           />
 
           <div className="actions">
@@ -428,6 +435,20 @@ export default function Profile() {
 
   const [validatingFile, setValidatingFile] =
     useState(false)
+
+  const criteriaApi = useCriteria({ defer: true })
+
+  const [supplementalForm, setSupplementalForm] =
+    useState<SupplementalForm | null>(null)
+
+  useEffect(() => {
+    void Promise.all([
+      getSupplementalQuestions()
+        .then(setSupplementalForm)
+        .catch(() => setSupplementalForm(null)),
+      criteriaApi.load(),
+    ])
+  }, [criteriaApi.load])
 
   const busy = resumeBusy || validatingFile
 
@@ -557,6 +578,7 @@ export default function Profile() {
             resume={resume}
             busy={busy}
             onSave={onSave}
+            supplementalForm={supplementalForm}
           />
 
           <div className="actions">
@@ -640,7 +662,7 @@ export default function Profile() {
         </section>
       )}
 
-      <MatchCriteriaForm />
+      <MatchCriteriaForm criteriaApi={criteriaApi} />
 
     </article>
   )

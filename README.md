@@ -94,6 +94,12 @@ export ENABLE_APPLICATION_ROUTES=1
 python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
+For a production-like API locally (multiple sync workers; `--reload` stays single-process):
+
+```bash
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 2
+```
+
 ### 5. Frontend
 
 In a second terminal:

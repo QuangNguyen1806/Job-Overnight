@@ -36,6 +36,11 @@ export async function apiRequest<T>(
     headers.set('Content-Type', 'application/json')
   }
 
+  const markStart = `api:${path}:${Date.now()}`
+  if (typeof performance !== 'undefined') {
+    performance.mark(markStart)
+  }
+
   let response: Response
 
   try {
@@ -77,6 +82,16 @@ export async function apiRequest<T>(
     }
 
     throw new ApiError(message, response.status)
+  }
+
+  if (typeof performance !== 'undefined') {
+    const markEnd = `${markStart}:end`
+    performance.mark(markEnd)
+    try {
+      performance.measure(`api ${path}`, markStart, markEnd)
+    } catch {
+      // Ignore duplicate measure names in strict dev mode.
+    }
   }
 
   return data as T

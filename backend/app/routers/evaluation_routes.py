@@ -1,13 +1,14 @@
 import uuid
-from datetime import datetime,timezone
-from fastapi import APIRouter,Depends, HTTPException
-from sqlalchemy.dialects.postgresql import insert
+
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
+
 from app.database import get_db
-from app.models import EvaluationResult
-from app.routers.company_routes import company_service
 from app.models import UserProfile, MatchCriteria, JobListing
-from app.services.match_evaluation_service import MatchEvaluationService
+from app.routers.company_routes import company_service
+from app.services.evaluation_cache_service import (
+    load_or_compute_evaluation,
+)
 from app.routers.integration_auth import (
     current_user_id,
     require_owner
@@ -34,9 +35,15 @@ def evaluate(
     profile, listing, criteria = load_context(
         db, user_id, listing_id
     )
-    result=MatchEvaluationService(company_service).evaluateJob(profile,listing,criteria)
-    values={k:v for k,v in result.items() if k!='unknown_criteria'}
-    values['evaluated_at']=datetime.now(timezone.utc)
-    stmt=insert(EvaluationResult).values(user_id=user_id,listing_id=listing_id,**values)
-    db.execute(stmt.on_conflict_do_update(index_elements=['user_id','listing_id'],set_=values))
+    result = load_or_compute_evaluation(
+        db,
+        user_id,
+        listing_id,
+        profile,
+        listing,
+        criteria,
+        company_service,
+        recompute=True,
+    )
+    db.commit()
     return result

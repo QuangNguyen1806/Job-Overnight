@@ -1,8 +1,9 @@
 
-import os
 import json
-import time
+import logging
+import os
 import random
+import time
 
 from dotenv import load_dotenv
 from pydantic import ValidationError
@@ -11,13 +12,20 @@ from openai import (
     OpenAI,
     APIStatusError,
     APIConnectionError,
-    NotFoundError
+    NotFoundError,
 )
 
 load_dotenv()
 
+logger = logging.getLogger("app.ai_client")
 
-def get_ai_client():
+_CLIENT: OpenAI | None = None
+_CLIENT_TIMEOUT_SECONDS = 30.0
+_GENERATE_JSON_MAX_ATTEMPTS = 2
+
+
+def get_ai_client() -> OpenAI:
+    global _CLIENT
 
     api_key = os.getenv("OPENROUTER_API_KEY")
 
@@ -26,16 +34,18 @@ def get_ai_client():
             "OPENROUTER_API_KEY is not configured."
         )
 
-    return OpenAI(
-        api_key=api_key,
-        base_url="https://openrouter.ai/api/v1",
-        max_retries=0,
-        timeout=120.0
-    )
+    if _CLIENT is None:
+        _CLIENT = OpenAI(
+            api_key=api_key,
+            base_url="https://openrouter.ai/api/v1",
+            max_retries=0,
+            timeout=_CLIENT_TIMEOUT_SECONDS,
+        )
+
+    return _CLIENT
 
 
 def get_model():
-
     model = os.getenv("OPENROUTER_MODEL")
 
     if not model:
@@ -47,15 +57,11 @@ def get_model():
 
 
 def prepare_schema(schema):
-
     json_schema = schema.model_json_schema()
 
     def normalize(node):
-
         if isinstance(node, dict):
-
             if node.get("type") == "object":
-
                 node["additionalProperties"] = False
 
                 if "properties" in node:
@@ -69,7 +75,6 @@ def prepare_schema(schema):
                 normalize(value)
 
         elif isinstance(node, list):
-
             for item in node:
                 normalize(item)
 
@@ -79,24 +84,17 @@ def prepare_schema(schema):
 
 
 def generate_json(prompt, schema):
-
-    # Initialize only when an AI request is made.
     model = get_model()
     client = get_ai_client()
 
-    max_retries = 3
-
     json_schema = prepare_schema(schema)
 
-    # Strict schema output first. If no provider that keeps data private supports it
-    # (common for free models), ask for plain JSON with the schema in the prompt;
-    # model_validate_json below still rejects anything that does not match.
     strict = True
 
-    for attempt in range(max_retries):
+    for attempt in range(_GENERATE_JSON_MAX_ATTEMPTS):
+        started = time.perf_counter()
 
         try:
-
             if strict:
                 instructions = (
                     "Return valid JSON matching the "
@@ -108,8 +106,8 @@ def generate_json(prompt, schema):
                     "json_schema": {
                         "name": schema.__name__,
                         "strict": True,
-                        "schema": json_schema
-                    }
+                        "schema": json_schema,
+                    },
                 }
             else:
                 instructions = (
@@ -121,30 +119,25 @@ def generate_json(prompt, schema):
                 response_format = {"type": "json_object"}
 
             response = client.chat.completions.create(
-
                 model=model,
-
                 messages=[
                     {
                         "role": "system",
-                        "content": instructions
+                        "content": instructions,
                     },
                     {
                         "role": "user",
-                        "content": prompt
-                    }
+                        "content": prompt,
+                    },
                 ],
-
                 temperature=0.0,
-
                 response_format=response_format,
-
                 extra_body={
                     "provider": {
                         "require_parameters": strict,
-                        "data_collection": "allow"
+                        "data_collection": "allow",
                     }
-                }
+                },
             )
 
             if not response.choices:
@@ -168,38 +161,46 @@ def generate_json(prompt, schema):
 
             result = schema.model_validate_json(content)
 
-            print(f"Model used: {response.model}")
+            elapsed_ms = (time.perf_counter() - started) * 1000
+            logger.info(
+                "LLM model=%s attempt=%s duration_ms=%.1f",
+                response.model,
+                attempt + 1,
+                elapsed_ms,
+            )
 
             return result
 
         except NotFoundError as e:
-
-            # "No endpoints found that can handle the requested parameters":
-            # retry once without strict schema output.
             if not strict or "requested parameters" not in str(e):
                 raise
 
-            print("No provider supports strict JSON schema output. Retrying with plain JSON...")
+            logger.warning(
+                "No provider supports strict JSON schema; retrying plain JSON."
+            )
 
             strict = False
 
         except APIStatusError as e:
-
             if e.status_code not in (
-                408, 429, 500, 502, 503, 504
+                408,
+                429,
+                500,
+                502,
+                503,
+                504,
             ):
                 raise
 
-            if attempt == max_retries - 1:
+            if attempt == _GENERATE_JSON_MAX_ATTEMPTS - 1:
                 raise
 
-            wait_time = (
-                (2 ** attempt) + random.uniform(0, 1)
-            )
+            wait_time = (2**attempt) + random.uniform(0, 1)
 
-            print(
-                f"OpenRouter API error {e.status_code}. "
-                f"Retrying in {wait_time:.2f} seconds..."
+            logger.warning(
+                "OpenRouter API error %s; retry in %.2fs",
+                e.status_code,
+                wait_time,
             )
 
             time.sleep(wait_time)
@@ -207,20 +208,17 @@ def generate_json(prompt, schema):
         except (
             APIConnectionError,
             ValidationError,
-            ValueError
+            ValueError,
         ) as e:
-
-            if attempt == max_retries - 1:
+            if attempt == _GENERATE_JSON_MAX_ATTEMPTS - 1:
                 raise
 
-            wait_time = (
-                (2 ** attempt) + random.uniform(0, 1)
-            )
+            wait_time = (2**attempt) + random.uniform(0, 1)
 
-            print(
-                f"Connection or response validation failed "
-                f"({type(e).__name__}). "
-                f"Retrying in {wait_time:.2f} seconds..."
+            logger.warning(
+                "LLM failure %s; retry in %.2fs",
+                type(e).__name__,
+                wait_time,
             )
 
             time.sleep(wait_time)

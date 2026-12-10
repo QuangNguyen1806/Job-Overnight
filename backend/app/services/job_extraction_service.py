@@ -1,9 +1,14 @@
 
+import logging
 import re
+import time
+
 import requests
 
 from bs4 import BeautifulSoup
 from urllib.parse import urlparse
+
+logger = logging.getLogger("app.job_extraction")
 
 
 class JobExtractionService:
@@ -33,10 +38,18 @@ class JobExtractionService:
             f"{company_token}/jobs/{job_id}"
         )
 
+        started = time.perf_counter()
+
         response = requests.get(
             api_url,
             timeout=20,
             allow_redirects=False
+        )
+
+        logger.info(
+            "Greenhouse GET %s duration_ms=%.1f timeout_s=20",
+            api_url,
+            (time.perf_counter() - started) * 1000,
         )
 
         response.raise_for_status()

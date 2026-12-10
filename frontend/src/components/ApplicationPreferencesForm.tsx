@@ -18,6 +18,7 @@ interface Props {
   value: ApplicationPreferences
   disabled?: boolean
   onChange: (next: ApplicationPreferences) => void
+  formSchema?: SupplementalForm | null
 }
 
 function booleanSelectValue(value: unknown): string {
@@ -36,11 +37,20 @@ export default function ApplicationPreferencesForm({
   value,
   disabled = false,
   onChange,
+  formSchema,
 }: Props) {
-  const [form, setForm] = useState<SupplementalForm | null>(null)
+  const [form, setForm] = useState<SupplementalForm | null>(
+    formSchema ?? null,
+  )
   const [loadError, setLoadError] = useState<string | null>(null)
 
   useEffect(() => {
+    if (formSchema) {
+      setForm(formSchema)
+      setLoadError(null)
+      return
+    }
+
     let active = true
 
     async function load() {
@@ -64,7 +74,7 @@ export default function ApplicationPreferencesForm({
     return () => {
       active = false
     }
-  }, [])
+  }, [formSchema])
 
   const prefs = normalizeApplicationPreferences(value)
 

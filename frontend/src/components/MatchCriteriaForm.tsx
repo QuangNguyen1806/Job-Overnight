@@ -64,8 +64,15 @@ function toggleValue(
 }
 
 
-export default function MatchCriteriaForm() {
+type CriteriaApi = ReturnType<typeof useCriteria>
 
+export default function MatchCriteriaForm({
+  criteriaApi,
+}: {
+  criteriaApi?: CriteriaApi
+}) {
+
+  const fallback = useCriteria({ defer: Boolean(criteriaApi) })
   const {
     criteria,
     loading,
@@ -74,7 +81,7 @@ export default function MatchCriteriaForm() {
     success,
     load,
     save,
-  } = useCriteria()
+  } = criteriaApi ?? fallback
 
   const [minimumSalary, setMinimumSalary] =
     useState('')

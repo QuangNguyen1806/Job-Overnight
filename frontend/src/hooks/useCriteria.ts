@@ -11,7 +11,8 @@ import type {
   MatchCriteriaInput,
 } from '../types/criteria'
 
-export function useCriteria() {
+export function useCriteria(options?: { defer?: boolean }) {
+  const defer = options?.defer ?? false
 
   const [criteria, setCriteria] =
     useState<MatchCriteria | null>(null)
@@ -50,8 +51,10 @@ export function useCriteria() {
   }, [])
 
   useEffect(() => {
-    void load()
-  }, [load])
+    if (!defer) {
+      void load()
+    }
+  }, [defer, load])
 
   async function save(input: MatchCriteriaInput) {
 
