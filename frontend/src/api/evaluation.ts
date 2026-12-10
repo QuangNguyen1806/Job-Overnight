@@ -59,10 +59,9 @@ export async function evaluateImportedJob(
     listing.listing_id,
   )
 
-  const company = await evaluateCompany(
-    userId,
-    listing.listing_id,
-  )
+  const company =
+    match.company_evaluation ??
+    (await evaluateCompany(userId, listing.listing_id))
 
   return {
     listing,

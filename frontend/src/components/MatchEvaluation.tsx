@@ -1,4 +1,6 @@
 
+import { lazy, Suspense } from 'react'
+
 import type {
   JobEvaluationResult,
 } from '../types/evaluation'
@@ -6,7 +8,9 @@ import type {
 import './evaluation.css'
 import StartAutofill from './StartAutofill'
 
-import ResumeTailoring from './ResumeTailoring'
+const ResumeTailoring = lazy(
+  () => import('./ResumeTailoring'),
+)
 
 interface Props {
   result: JobEvaluationResult
@@ -288,11 +292,13 @@ export default function MatchEvaluation({
         {match.explanation}
         </p>
 
-        <ResumeTailoring
-        key={listing.listing_id}
-        listingId={listing.listing_id}
-        jobTitle={listing.title}
-        />
+        <Suspense fallback={<p className="prose">Loading tailoring tools…</p>}>
+          <ResumeTailoring
+            key={listing.listing_id}
+            listingId={listing.listing_id}
+            jobTitle={listing.title}
+          />
+        </Suspense>
 
     <div className="actions">
 

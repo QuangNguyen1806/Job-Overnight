@@ -1,8 +1,11 @@
+import logging
 import os
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
+
+from app.middleware.request_timing import RequestTimingMiddleware
 
 from app.routers.resume_routes import router as resume_router
 from app.routers.checkin_routes import router as checkin_router
@@ -12,11 +15,17 @@ from app.routers.auth_routes import router as auth_router
 from app.routers.criteria_routes import router as criteria_router
 from app.routers.job_routes import router as job_router
 
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(name)s %(message)s",
+)
+
 app = FastAPI(
     title="Job-Overnight API",
     version="0.1.0",
 )
 
+app.add_middleware(RequestTimingMiddleware)
 
 # CORS configuration
 app.add_middleware(

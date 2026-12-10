@@ -9,7 +9,18 @@ from .schema import (
 )
 
 
+def profile_for_analysis(user_profile):
+    if isinstance(user_profile, dict):
+        return {
+            key: value
+            for key, value in user_profile.items()
+            if key != "application_preferences"
+        }
+    return user_profile
+
+
 def analyze_resume_prompt(user_profile):
+    user_profile = profile_for_analysis(user_profile)
 
     prompt = f"""
     You are a professional resume analysis assistant.
@@ -84,7 +95,7 @@ def analyze_resume_prompt(user_profile):
 
     RESUME DATA:
 
-    {json.dumps(user_profile, indent=2, ensure_ascii=False)}
+    {json.dumps(user_profile, ensure_ascii=False, separators=(",", ":"))}
 
     Return only the structured response matching
     ResumeAnalysisResponse.
@@ -102,7 +113,7 @@ def compare_requirements_prompt(
 ):
 
     analysis_input = {
-        "resume": user_profile,
+        "resume": profile_for_analysis(user_profile),
         "job_listing": job_listing
     }
 
@@ -193,7 +204,7 @@ def compare_requirements_prompt(
 
     INPUT DATA:
 
-    {json.dumps(analysis_input, indent=2, ensure_ascii=False)}
+    {json.dumps(analysis_input, ensure_ascii=False, separators=(",", ":"))}
 
     Return only the structured response matching
     JobMatchResponse.

@@ -1,8 +1,12 @@
 import json
+import logging
 import os
+import time
 from datetime import date, timedelta
 
 import httpx
+
+logger = logging.getLogger("app.labor")
 
 WHD_ENFORCEMENT_URL = "https://apiprod.dol.gov/v4/get/WHD/enforcement/json"
 FIELDS = "case_id,legal_name,trade_nm,st_cd,findings_start_date,findings_end_date,case_violtn_cnt,bw_atp_amt,cmp_assd"
@@ -31,12 +35,17 @@ class DolLaborProvider:
         ]}]
         if company.state:
             filters.append({"field": "st_cd", "operator": "eq", "value": company.state.upper()})
+        started = time.perf_counter()
         response = self.client.get(WHD_ENFORCEMENT_URL, params={
             "X-API-KEY": self.api_key,
             "limit": 1000,
             "fields": FIELDS,
             "filter_object": json.dumps({"and": filters}),
         })
+        logger.info(
+            "DOL labor lookup duration_ms=%.1f timeout_s=10",
+            (time.perf_counter() - started) * 1000,
+        )
         response.raise_for_status()
         # The API answers 204 with an empty body when no case matches the filter.
         if response.status_code == 204 or not response.content.strip():

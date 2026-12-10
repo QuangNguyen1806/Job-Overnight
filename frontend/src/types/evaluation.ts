@@ -43,6 +43,8 @@ export interface MatchEvaluationResult {
   unknown_criteria: string[]
   auto_apply_eligible: boolean | null
   explanation: string
+  company_evaluation?: CompanyEvaluation | null
+  labor?: LaborEvaluation | null
 }
 
 export interface JobEvaluationResult {

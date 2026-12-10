@@ -123,4 +123,6 @@ class MatchEvaluationService:
         result=dict(match_score=score,resume_score=resume,company_score=cs,failed_criteria=failed,unknown_criteria=unknown)
         result['auto_apply_eligible']=self.checkThreshold(result,criteria)
         result['explanation']=f'Resume: {resume}; company: {cs}; failed: {failed}; unknown: {unknown}. '+('Labor check skipped: no labor provider configured. ' if labor is None else '')+('Manual application only.' if result['auto_apply_eligible'] is False else 'Review required.' if result['auto_apply_eligible'] is None else 'Eligible for review, not submission.')
+        result['labor'] = labor
+        result['company_evaluation'] = company if company else None
         return self.generateResults(result)

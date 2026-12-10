@@ -28,6 +28,10 @@ class EvaluationResult(Base):
     resume_score: Mapped[int | None]
     company_score: Mapped[int | None]
     failed_criteria: Mapped[list] = mapped_column(JSONB, default=list)
+    unknown_criteria: Mapped[list] = mapped_column(JSONB, default=list)
     explanation: Mapped[str | None]
     auto_apply_eligible: Mapped[bool | None]
+    labor: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    company_evaluation: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    inputs_fingerprint: Mapped[str | None] = mapped_column(nullable=True)
     evaluated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

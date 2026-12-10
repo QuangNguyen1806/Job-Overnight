@@ -30,6 +30,7 @@ TYPEAHEAD_CAP = 100
 
 # Keep AI requests small and reliable
 AI_CHUNK_SIZE = 12
+AI_MERGE_MAX_FIELDS = 24
 AI_MAX_OPTIONS = 60
 
 PROFILE_KEYS_FOR_AI = (
@@ -352,9 +353,15 @@ class AutoFillService:
 
         all_results = []
 
-        for start in range(0, len(candidates), AI_CHUNK_SIZE):
+        if len(candidates) <= AI_MERGE_MAX_FIELDS:
+            chunks = [candidates]
+        else:
+            chunks = [
+                candidates[start : start + AI_CHUNK_SIZE]
+                for start in range(0, len(candidates), AI_CHUNK_SIZE)
+            ]
 
-            chunk = candidates[start:start + AI_CHUNK_SIZE]
+        for chunk in chunks:
 
             try:
                 response = generate_field_mapping(slim_profile, chunk)

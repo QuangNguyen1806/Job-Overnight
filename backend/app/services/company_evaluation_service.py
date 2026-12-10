@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+import hashlib
 import json
 
 import logging
@@ -45,9 +46,30 @@ class CompanyEvaluationService:
         values = [v for v in breakdown.values() if v is not None]
         return (round(sum(values)/len(values)) if values else None), breakdown
 
+    def _cache_key(self, company, user_preferences):
+        reviews = company.employee_reviews or []
+        review_blob = json.dumps(
+            reviews,
+            sort_keys=True,
+            default=str,
+            separators=(",", ":"),
+        ).encode("utf-8")
+        review_stamp = (
+            f"{len(reviews)}:"
+            f"{hashlib.sha256(review_blob).hexdigest()[:16]}"
+        )
+        preference_blob = json.dumps(
+            user_preferences or {},
+            sort_keys=True,
+            default=str,
+            separators=(",", ":"),
+        ).encode("utf-8")
+        pref_hash = hashlib.sha256(preference_blob).hexdigest()[:16]
+        return f"{company.company_id}:{pref_hash}:{review_stamp}"
+
     def evaluateCompany(self, company, user_preferences):
         from types import SimpleNamespace
-        key = json.dumps([str(company.company_id), user_preferences, company.employee_reviews], sort_keys=True, default=str)
+        key = self._cache_key(company, user_preferences or {})
         now = datetime.now(timezone.utc)
         if key in self.cache and now-self.cache[key][0]<timedelta(days=7): return self.cache[key][1]
         try:

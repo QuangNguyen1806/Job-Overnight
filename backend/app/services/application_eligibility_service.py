@@ -17,8 +17,8 @@ from app.models import (
 
 from app.routers.company_routes import company_service
 
-from app.services.match_evaluation_service import (
-    MatchEvaluationService,
+from app.services.evaluation_cache_service import (
+    load_or_compute_evaluation,
 )
 
 
@@ -67,24 +67,17 @@ def get_application_assessment(
             detail="Configure matching preferences first.",
         )
 
-    service = MatchEvaluationService(company_service)
-
-    result = service.evaluateJob(
+    result = load_or_compute_evaluation(
+        db,
+        user_id,
+        listing_id,
         profile,
         listing,
         criteria,
+        company_service,
     )
 
-    company_result = (
-        company_service.evaluateCompany(
-            listing.company,
-            criteria.work_preference or {},
-        )
-        if listing.company
-        else {}
-    )
-
-    labor = company_result.get("labor")
+    labor = result.get("labor")
 
     labor_compliant = (
         labor.get("compliant")
