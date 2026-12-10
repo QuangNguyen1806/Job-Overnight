@@ -57,4 +57,4 @@ INSTRUCTIONS:
 Return the result using the specified JSON schema.
 """
 
-    return generate_json(prompt, AutofillResponse)
+    return generate_json(prompt, AutofillResponse, provider="gemini")
